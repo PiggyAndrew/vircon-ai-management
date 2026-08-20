@@ -19,6 +19,18 @@ export const menus: MenuItem[] = [
   { path: '/portal', title: '甲方门户', icon: 'User', roles: ['ClientViewer'] }
 ]
 
+/** 菜单 path（去首斜杠）→ 页面组件映射；未列出的菜单降级 PlaceholderView */
+const viewMap = {
+  dashboard: () => import('../views/DashboardView.vue'),
+  reports: () => import('../views/ReportsView.vue'),
+  projects: () => import('../views/ProjectsView.vue'),
+  tasks: () => import('../views/TasksView.vue'),
+  documents: () => import('../views/DocumentsView.vue'),
+  timesheets: () => import('../views/TimesheetsView.vue'),
+  orders: () => import('../views/OrdersView.vue'),
+  portal: () => import('../views/PortalView.vue')
+}
+
 const routes = [
   {
     path: '/login',
@@ -31,17 +43,15 @@ const routes = [
     component: () => import('../layouts/MainLayout.vue'),
     children: [
       { path: '', redirect: '/dashboard' },
-      ...menus.map((m) => ({
-        path: m.path.replace('/', ''),
-        name: m.path.replace('/', ''),
-        component:
-          m.path === '/dashboard'
-            ? () => import('../views/DashboardView.vue')
-            : m.path === '/reports'
-              ? () => import('../views/ReportsView.vue')
-              : () => import('../views/PlaceholderView.vue'),
-        meta: { title: m.title, roles: m.roles }
-      }))
+      ...menus.map((m) => {
+        const key = m.path.replace('/', '') as keyof typeof viewMap
+        return {
+          path: m.path.replace('/', ''),
+          name: m.path.replace('/', ''),
+          component: viewMap[key] ?? (() => import('../views/PlaceholderView.vue')),
+          meta: { title: m.title, roles: m.roles }
+        }
+      })
     ]
   },
   {

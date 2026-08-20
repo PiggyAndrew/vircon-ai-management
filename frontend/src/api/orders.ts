@@ -1,5 +1,5 @@
 import http from './http'
-import { mockOrders } from './mock'
+import { mockOrders, mockSyncOrders } from './mock'
 
 const useMock = import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -29,5 +29,6 @@ export async function getOrders(projectCode?: string): Promise<OrderDto[]> {
 }
 
 export async function syncOrders(): Promise<OrderSyncResult> {
+  if (useMock) return mockSyncOrders()
   return http.post('/orders/sync') as Promise<OrderSyncResult>
 }
