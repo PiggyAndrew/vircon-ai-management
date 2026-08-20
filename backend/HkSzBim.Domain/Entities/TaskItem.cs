@@ -13,6 +13,7 @@ public class TaskItem
     public TaskState TaskStatus { get; set; } = TaskState.Todo;
     public DateTime SlaDeadline { get; set; }
     public bool DocReadinessGateOk { get; set; }
+    public int? ReadinessAtCreation { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public bool IsOverdue => SlaDeadline < DateTime.UtcNow && TaskStatus != TaskState.Done;

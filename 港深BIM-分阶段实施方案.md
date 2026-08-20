@@ -119,6 +119,7 @@
 | 2026-08-20 | 新增飞书 aPaaS 整合（订单/打款拉取 + 工时本系统权威） | 技术栈/数据模型/快轨任务 | 方案V2 §六、技术路线V2、AGENTS.md | 项目经理 |
 | 2026-08-20 | 建立本总控文档 | 全部 | 本方案 | 项目经理 |
 | 2026-08-20 | 后端地基落地：枚举 TaskStatus 改名 TaskState（避免与 System.Threading.Tasks.TaskStatus 冲突） | Domain 枚举/实体 | 00-统一契约.md | 项目经理 |
+| 2026-08-20 | TaskItem 新增 ReadinessAtCreation（创建时齐备度当时值，任务卡聚合展示，Agent1 派单/齐备度落地） | TaskItem 数据模型 | 00-统一契约.md | 项目经理 |
 
 ---
 

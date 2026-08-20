@@ -244,6 +244,9 @@ namespace HkSzBim.Infrastructure.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ReadinessAtCreation")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("SlaDeadline")
                         .HasColumnType("timestamp with time zone");
 

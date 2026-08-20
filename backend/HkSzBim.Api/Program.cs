@@ -1,4 +1,5 @@
 using System.Text;
+using HkSzBim.Api.Extensions;
 using HkSzBim.Api.Middleware;
 using HkSzBim.Application.Common;
 using HkSzBim.Application.Interfaces;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddBusinessServices(builder.Configuration);
 
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -45,6 +47,8 @@ app.UseCors("Dev");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+app.UseBusinessJobs();
 
 await DbSeeder.SeedAsync(app.Services);
 
