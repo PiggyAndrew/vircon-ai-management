@@ -10,11 +10,16 @@ dist/
 *.local
 
 # 环境与密钥
+.env
 .env.*
 !.env.example
 appsettings.Production.json
 *.pfx
 *.snk
+
+# MinIO / docker 本地数据
+minio-data/
+postgres-data/
 
 # 日志与临时
 *.log
