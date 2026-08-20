@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/HkSzBim.Api/HkSzBim.Api.csproj" />
+    <Project Path="backend/HkSzBim.Application/HkSzBim.Application.csproj" />
+    <Project Path="backend/HkSzBim.Domain/HkSzBim.Domain.csproj" />
+    <Project Path="backend/HkSzBim.Infrastructure/HkSzBim.Infrastructure.csproj" />
+    <Project Path="backend/HkSzBim.Tests/HkSzBim.Tests.csproj" />
+  </Folder>
+</Solution>

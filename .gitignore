@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node / 前端
+node_modules/
+dist/
+*.local
+
+# 环境与密钥
+.env.*
+!.env.example
+appsettings.Production.json
+*.pfx
+*.snk
+
+# 日志与临时
+*.log
+.tmp/
+
+# IDE
+.idea/
+*.swp
+.DS_Store
