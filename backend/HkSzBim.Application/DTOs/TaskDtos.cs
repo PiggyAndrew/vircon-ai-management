@@ -38,13 +38,6 @@ public class TaskListQuery
     public TaskState? Status { get; set; }
 }
 
-public class ProjectBriefDto
-{
-    public int Id { get; set; }
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-}
-
 public class TaskCardDto
 {
     public int Id { get; set; }

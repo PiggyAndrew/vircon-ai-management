@@ -34,7 +34,12 @@ const routes = [
       ...menus.map((m) => ({
         path: m.path.replace('/', ''),
         name: m.path.replace('/', ''),
-        component: () => import('../views/PlaceholderView.vue'),
+        component:
+          m.path === '/dashboard'
+            ? () => import('../views/DashboardView.vue')
+            : m.path === '/reports'
+              ? () => import('../views/ReportsView.vue')
+              : () => import('../views/PlaceholderView.vue'),
         meta: { title: m.title, roles: m.roles }
       }))
     ]

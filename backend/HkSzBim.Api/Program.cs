@@ -48,7 +48,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.UseBusinessJobs();
+app.UseHangfireDashboardWithAuth();
+app.MapDashboardHub();
 
 await DbSeeder.SeedAsync(app.Services);
 

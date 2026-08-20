@@ -10,7 +10,7 @@
     <ProjectReference Include="..\HkSzBim.Application\HkSzBim.Application.csproj" />
     <ProjectReference Include="..\HkSzBim.Infrastructure\HkSzBim.Infrastructure.csproj" />
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.24" />
-    <PackageReference Include="Hangfire.PostgreSql" Version="1.20.3" />
+    <PackageReference Include="Hangfire.PostgreSql" Version="1.20.9" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
       <PrivateAssets>all</PrivateAssets>

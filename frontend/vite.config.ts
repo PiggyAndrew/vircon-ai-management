@@ -10,6 +10,10 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5162',
         changeOrigin: true
+      },
+      '/hubs': {
+        target: 'http://localhost:5162',
+        changeOrigin: true
       }
     }
   },
