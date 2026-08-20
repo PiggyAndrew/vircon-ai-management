@@ -126,6 +126,7 @@
 | 2026-08-20 | **P1 快轨后端接口全部交付**（认证/资料/派单/飞书/看板/月报），前后端构建+61 后端测试+7 前端测试全过；前端看板/报表页已实现，其余 6 业务页待下一轮填充 | P1 全部模块 | 本方案 | 项目经理 |
 | 2026-08-20 | 新增 ProjectBriefDto 字段对齐：Task 与 Dashboard 共用一份定义（ProjectId/Code/Name/ClientName/Status） | 数据模型 | 00-统一契约.md | 项目经理 |
 | 2026-08-20 | 合并时统一 Hangfire 注册：order-sync-hourly（每小时）+ overdue-scan（每15分钟）；Dashboard 仅 CompanyAdmin 可见（/hangfire） | 基础设施 | 本方案 | 项目经理 |
+| 2026-08-20 | 项目列表路由补充查询参数：`GET /api/projects?status=&teamId=`（teamId 语义=该团队成员有承接任务的项目，不新增 Project.TeamId 实体字段）；`GET /api/resources/metrics?teamId=` 可选筛选（Agent1 P1 后端收尾） | API 路由 | 00-统一契约.md | 项目经理 |
 
 ---
 

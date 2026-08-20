@@ -21,6 +21,10 @@ public interface IProjectRepository
 {
     Task<Project?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<Project?> GetByCodeAsync(string code, CancellationToken ct = default);
+    Task<IReadOnlyList<Project>> QueryAsync(ProjectListQuery query, CancellationToken ct = default);
+    Task<IReadOnlyDictionary<int, ProjectTaskCounts>> GetTaskCountsAsync(IReadOnlyCollection<int> projectIds, CancellationToken ct = default);
+    Task AddAsync(Project project, CancellationToken ct = default);
+    Task UpdateAsync(Project project, CancellationToken ct = default);
 }
 
 public interface IDocumentRepository

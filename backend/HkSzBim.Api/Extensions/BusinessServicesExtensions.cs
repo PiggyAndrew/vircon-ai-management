@@ -28,6 +28,7 @@ public static class BusinessServicesExtensions
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IAssigneeValidator, AssigneeValidator>();
         services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<IProjectService, ProjectService>();
 
         return services;
     }
