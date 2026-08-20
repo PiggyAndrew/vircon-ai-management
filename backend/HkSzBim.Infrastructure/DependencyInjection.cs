@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<ITimesheetService, TimesheetService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IReportsService, ReportsService>();
+        services.AddScoped<IResourceMetricsService, ResourceMetricsService>();
         services.AddScoped<IDashboardNotifier, DashboardNotifier>();
         services.AddScoped<OrderSyncJob>();
         services.AddScoped<OverdueScanJob>();
