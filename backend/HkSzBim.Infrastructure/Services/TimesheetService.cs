@@ -38,7 +38,7 @@ public class TimesheetService : ITimesheetService
             UserId = userId,
             ProjectId = request.ProjectId,
             TaskId = request.TaskId,
-            WorkDate = request.WorkDate,
+            WorkDate = NormalizeUtc(request.WorkDate),
             Hours = request.Hours,
             Note = request.Note,
             CreatedAt = DateTime.UtcNow
@@ -50,6 +50,10 @@ public class TimesheetService : ITimesheetService
         var mapped = await MapAsync(new[] { entity }, ct);
         return mapped.First();
     }
+
+    /// <summary>postgres timestamptz 只接受 UTC，入参日期无时区标记时按 UTC 处理。</summary>
+    private static DateTime NormalizeUtc(DateTime value) =>
+        value.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(value, DateTimeKind.Utc) : value;
 
     private async Task<List<TimesheetDto>> MapAsync(IEnumerable<Timesheet> items, CancellationToken ct)
     {
