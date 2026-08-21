@@ -100,11 +100,13 @@ import { projectApi, settingsApi } from '../../../api'
 import type { ProjectModuleDef } from '../../../api/http/settings'
 import { usePermissionStore } from '../../../stores/permission'
 import { useUserStore } from '../../../stores/user'
+import { useProjectModulesStore } from '../../../stores/projectModules'
 
 const props = defineProps<{ projectId: number }>()
 
 const perm = usePermissionStore()
 const userStore = useUserStore()
+const modulesStore = useProjectModulesStore()
 
 const tab = ref('general')
 const loading = ref(false)
@@ -167,6 +169,7 @@ async function saveModules() {
     await projectApi.updateProject(props.projectId, { ...project, enabledModules: [...enabledSet.value] })
     ElMessage.success('模块已保存')
     await load()
+    await modulesStore.refresh(props.projectId)   // 同步到 MainLayout
   } catch (e: any) {
     ElMessage.error(e.message)
   }

@@ -78,9 +78,11 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
+import { useProjectModulesStore } from '../stores/projectModules'
 import { projectApi } from '../api'
 
 const store = useUserStore()
+const modulesStore = useProjectModulesStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -108,22 +110,11 @@ const projectMenus = [
   { name: 'settings', label: '项目设置', icon: 'Setting', core: true, roles: ['CompanyAdmin', 'HkManager'] }
 ]
 
-const currentModules = ref<string[]>([])
-async function refreshModules() {
-  if (!currentProjectId.value) { currentModules.value = []; return }
-  try {
-    const p = await projectApi.getProject(currentProjectId.value)
-    currentModules.value = p.enabledModules || []
-  } catch {
-    currentModules.value = []
-  }
-}
-
 const visibleProjectMenus = computed(() =>
   projectMenus.filter((m) => {
     if (m.roles && !m.roles.includes(store.role)) return false
     if (m.core) return true
-    return currentModules.value.includes(m.module || '')
+    return modulesStore.modules.includes(m.module || '')
   })
 )
 
@@ -167,10 +158,10 @@ function onUserCommand(cmd: string) {
 
 onMounted(async () => {
   projects.value = await projectApi.listProjects()
-  await refreshModules()
+  if (currentProjectId.value) await modulesStore.fetch(currentProjectId.value)
 })
 
-watch(currentProjectId, () => { refreshModules() })
+watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 </script>
 
 <style scoped>
