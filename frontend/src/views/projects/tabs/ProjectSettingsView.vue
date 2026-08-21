@@ -53,6 +53,20 @@
         </div>
       </el-tab-pane>
 
+      <!-- 类别（对齐 OpenProject Project settings → Work packages → Categories） -->
+      <el-tab-pane label="类别" name="categories">
+        <div class="section">
+          <h3>工作包类别</h3>
+          <el-table :data="categories" border size="small">
+            <el-table-column prop="name" label="类别名称" />
+          </el-table>
+          <div class="add-row">
+            <el-input v-model="newCategory" placeholder="类别名称" size="small" style="width: 160px" />
+            <el-button size="small" type="primary" @click="addCategory">添加类别</el-button>
+          </div>
+        </div>
+      </el-tab-pane>
+
       <!-- 模块（对齐 OpenProject Project settings → Modules，enabled_modules） -->
       <el-tab-pane label="模块" name="modules">
         <div class="section">
