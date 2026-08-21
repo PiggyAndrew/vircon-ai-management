@@ -66,11 +66,11 @@ export interface WorkPackageRelation {
 }
 
 export interface WpJournal {
-  id: number
-  workPackageId: number
+  id?: number
+  workPackageId?: number
   userId?: string
   userDisplayName?: string
-  action: 'create' | 'update' | 'status' | 'assign' | 'comment' | 'time'
+  action: 'create' | 'update' | 'status' | 'assign' | 'comment' | 'time' | 'priority' | 'dates'
   note?: string
   createdAt: string
 }
@@ -103,6 +103,7 @@ export interface WorkPackage {
   categoryId?: number
   customValues: CustomValue[]
   watchers: string[]
+  journals?: WpJournal[]
   createdAt: string
   updatedAt: string
 }

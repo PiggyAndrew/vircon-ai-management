@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="新建工作包" width="560px">
+  <el-dialog v-model="visible" :title="dialogTitle" width="580px">
     <el-form :model="form" label-width="90px">
       <el-form-item label="类型" required>
         <el-select v-model="form.typeId" style="width: 100%">
@@ -7,13 +7,13 @@
         </el-select>
       </el-form-item>
       <el-form-item label="主题" required>
-        <el-input v-model="form.subject" />
+        <el-input v-model="form.subject" placeholder="请输入工作包主题" />
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description" type="textarea" :rows="2" />
       </el-form-item>
-      <el-form-item label="父工作包">
-        <el-select v-model="form.parentId" clearable placeholder="（可选）" style="width: 100%">
+      <el-form-item v-if="canPickParent" label="父工作包">
+        <el-select v-model="form.parentId" clearable placeholder="（可选，作为子工作包）" style="width: 100%">
           <el-option v-for="w in candidateParents" :key="w.id" :label="w.subject" :value="w.id" />
         </el-select>
       </el-form-item>
@@ -60,7 +60,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import { workPackageApi } from '../../api'
 
 const props = defineProps<{
@@ -94,18 +95,27 @@ const form = reactive<any>({
 })
 
 const candidateParents = ref<any[]>([])
+const dialogTitle = computed(() => (form.parentId ? '新建子工作包' : '新建工作包'))
+const canPickParent = computed(() => !props.parentId)
 
 async function loadParents() {
   candidateParents.value = (await workPackageApi.listWorkPackages({ projectId: props.projectId })).filter((w) => !w.parentId)
 }
 
 async function doCreate() {
-  if (!form.subject) return
+  if (!form.subject.trim()) return ElMessage.warning('请输入工作包主题')
+  if (!form.typeId) return ElMessage.warning('请选择类型')
   saving.value = true
-  await workPackageApi.createWorkPackage({ ...form, projectId: props.projectId })
-  saving.value = false
-  visible.value = false
-  emit('created')
+  try {
+    await workPackageApi.createWorkPackage({ ...form, projectId: props.projectId })
+    ElMessage.success('工作包已创建')
+    visible.value = false
+    emit('created')
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  } finally {
+    saving.value = false
+  }
 }
 
 watch(visible, (v) => {

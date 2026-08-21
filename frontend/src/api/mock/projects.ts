@@ -1,11 +1,25 @@
 import type { Project } from '../workPackages'
 import { projects } from './data'
+import { users, projectMembers } from './admin'
 
 const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms))
 const now = () => new Date().toISOString()
 const byId = (id: number) => projects.find((p) => p.id === id)
 
 let seq = 100
+
+// 附带成员显示名（头像栈/成员列使用）
+function withMembers(p: Project): Project {
+  const rec = projectMembers.find((x) => x.projectId === p.id)
+  return {
+    ...p,
+    members: (rec?.members || []).map((m) => ({
+      userId: m.userId,
+      displayName: users.find((u) => u.id === m.userId)?.displayName ?? m.userId,
+      roleName: m.roleNames?.join('、') ?? ''
+    }))
+  }
+}
 
 export interface CreateProjectInput {
   identifier: string
@@ -23,14 +37,14 @@ export interface CreateProjectInput {
 
 export async function listProjects(): Promise<Project[]> {
   await delay()
-  return projects.slice()
+  return projects.map(withMembers)
 }
 
 export async function getProject(id: number): Promise<Project> {
   await delay(50)
   const p = byId(id)
   if (!p) throw new Error('项目不存在')
-  return { ...p }
+  return withMembers({ ...p })
 }
 
 export async function createProject(input: CreateProjectInput): Promise<Project> {
