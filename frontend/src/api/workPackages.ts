@@ -91,6 +91,8 @@ export interface WorkPackage {
   priorityId: number
   assigneeId?: string
   assigneeName?: string
+  responsibleId?: string
+  responsibleName?: string
   authorId: string
   authorName?: string
   startDate?: string

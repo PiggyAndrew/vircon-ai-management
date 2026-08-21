@@ -27,9 +27,15 @@
               </el-select>
             </el-descriptions-item>
             <el-descriptions-item label="负责人">
-              <el-select v-model="assigneeId" size="small" @change="onAssign" style="width: 100%" :disabled="!perm.has('edit_work_packages')">
+              <el-select v-model="assigneeId" size="small" style="width: 100%" :disabled="!perm.has('assign_work_packages')" @change="onAssign">
                 <el-option v-for="m in members" :key="m.userId" :label="m.displayName" :value="m.userId" />
                 <el-option label="（未指派）" :value="undefined" />
+              </el-select>
+            </el-descriptions-item>
+            <el-descriptions-item label="责任人">
+              <el-select v-model="responsibleId" size="small" style="width: 100%" :disabled="!perm.has('assign_work_packages')" @change="onResponsibleChange">
+                <el-option v-for="m in members" :key="m.userId" :label="m.displayName" :value="m.userId" />
+                <el-option label="（未指定）" :value="undefined" />
               </el-select>
             </el-descriptions-item>
             <el-descriptions-item label="优先级">
@@ -121,6 +127,7 @@ const journals = ref<any[]>([])
 const loading = ref(false)
 
 const assigneeId = ref<string | undefined>(undefined)
+const responsibleId = ref<string | undefined>(undefined)
 const targetStatus = ref<number | undefined>(undefined)
 const priorityId = ref<number | undefined>(undefined)
 const startDate = ref<string | undefined>(undefined)
@@ -129,7 +136,7 @@ const allowedStatuses = ref<any[]>([])
 const hours = ref(4)
 const spentOn = ref(new Date().toISOString().slice(0, 10))
 const comment = ref('')
-const currentUserId = computed(() => userStore.userId || '1')
+const currentUserId = computed(() => userStore.userId || '')
 const isWatching = ref(false)
 
 const statusName = (id: number) => statuses.value.find((s) => s.id === id)?.name ?? ''
@@ -152,31 +159,50 @@ function fmtTime(s?: string) {
   return s?.slice(0, 16).replace('T', ' ') || ''
 }
 
-function buildJournals(wp: any): any[] {
-  const list: any[] = [{ id: 1, userId: wp.authorId, userDisplayName: wp.authorName, action: 'create', createdAt: wp.createdAt }]
-  const entries = wp.journals || []
-  list.push(...entries.map((j: any, i: number) => ({ ...j, id: 100 + i })))
+async function buildJournals(wp: any): Promise<any[]> {
+  const list: any[] = [{ id: -1, userId: wp.authorId, userDisplayName: wp.authorName, action: 'create', createdAt: wp.createdAt }]
+  const entries = await workPackageApi.listJournals(wp.id)
+  list.push(...entries)
   return list
 }
 
 async function load() {
   if (!props.workPackageId) return
   loading.value = true
-  wp.value = await workPackageApi.getWorkPackage(props.workPackageId)
-  await perm.loadForProject(wp.value.projectId, currentUserId.value)
-  assigneeId.value = wp.value.assigneeId
+  try {
+    wp.value = await workPackageApi.getWorkPackage(props.workPackageId)
+    await perm.loadForProject(wp.value.projectId, currentUserId.value)
+assigneeId.value = wp.value.assigneeId
+  responsibleId.value = wp.value.responsibleId
   priorityId.value = wp.value.priorityId
-  startDate.value = wp.value.startDate?.slice(0, 10)
-  dueDate.value = wp.value.dueDate?.slice(0, 10)
-  isWatching.value = wp.value.watchers.includes(currentUserId.value)
-  allowedStatuses.value = statuses.value.filter((s) => workPackageApi.allowedNextStatuses(wp.value.id).includes(s.id))
-  journals.value = buildJournals(wp.value)
-  loading.value = false
+    startDate.value = wp.value.startDate?.slice(0, 10)
+    dueDate.value = wp.value.dueDate?.slice(0, 10)
+    isWatching.value = wp.value.watchers.includes(currentUserId.value)
+    allowedStatuses.value = statuses.value.filter((s) => workPackageApi.allowedNextStatuses(wp.value.id).includes(s.id))
+    journals.value = await buildJournals(wp.value)
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  } finally {
+    loading.value = false
+  }
 }
 
 async function onAssign() {
-  await workPackageApi.assignWorkPackage(wp.value.id, assigneeId.value!)
-  await load()
+  try {
+    await workPackageApi.assignWorkPackage(wp.value.id, assigneeId.value!)
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
+}
+
+async function onResponsibleChange() {
+  try {
+    await workPackageApi.setResponsible(wp.value.id, responsibleId.value!)
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
 }
 
 async function onStatusChange() {
@@ -212,8 +238,13 @@ async function onLogTime() {
 
 async function onComment() {
   if (!comment.value.trim()) return
-  journals.value = [{ id: Date.now(), userId: currentUserId.value, userDisplayName: userStore.displayName || '用户', action: 'comment', note: comment.value, createdAt: new Date().toISOString() }, ...journals.value]
-  comment.value = ''
+  try {
+    await workPackageApi.addComment(wp.value.id, comment.value)
+    comment.value = ''
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
 }
 
 async function onWatch() {

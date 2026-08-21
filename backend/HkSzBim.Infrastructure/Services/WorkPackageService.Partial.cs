@@ -176,7 +176,7 @@ public partial class WorkPackageService
         var wpIds = wps.Select(w => w.Id).ToHashSet();
         var projectIds = wps.Select(w => w.ProjectId).Distinct().ToList();
         var userIds = wps
-            .SelectMany(w => new[] { w.AssigneeId, (Guid?)w.AuthorId })
+            .SelectMany(w => new[] { w.AssigneeId, w.ResponsibleId, (Guid?)w.AuthorId })
             .Where(u => u.HasValue)
             .Select(u => u!.Value)
             .Distinct()
@@ -219,6 +219,8 @@ public partial class WorkPackageService
             PriorityName = priorities.GetValueOrDefault(w.PriorityId) ?? string.Empty,
             AssigneeId = w.AssigneeId,
             AssigneeName = w.AssigneeId.HasValue && users.TryGetValue(w.AssigneeId.Value, out var assignee) ? assignee : null,
+            ResponsibleId = w.ResponsibleId,
+            ResponsibleName = w.ResponsibleId.HasValue && users.TryGetValue(w.ResponsibleId.Value, out var responsible) ? responsible : null,
             AuthorId = w.AuthorId,
             AuthorName = users.GetValueOrDefault(w.AuthorId),
             StartDate = w.StartDate,

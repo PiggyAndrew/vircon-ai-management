@@ -44,7 +44,7 @@
       <el-form label-width="60px">
         <el-form-item label="用户" required>
           <el-select v-model="addForm.userId" filterable style="width: 100%" placeholder="选择用户">
-            <el-option v-for="u in availableUsers" :key="u.id" :label="`${u.displayName} (${u.username})`" :value="u.id" />
+            <el-option v-for="u in availableUsers" :key="u.userId" :label="`${u.displayName} (${u.username})`" :value="u.userId" />
           </el-select>
         </el-form-item>
         <el-form-item label="角色" required>
@@ -64,7 +64,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { adminApi } from '../../../api'
+import { adminApi, projectApi } from '../../../api'
 import { useUserStore } from '../../../stores/user'
 
 const props = defineProps<{ projectId: number }>()
@@ -78,7 +78,7 @@ const addForm = ref<any>({ userId: undefined, roleIds: [] })
 const userStore = useUserStore()
 
 const canManage = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
-const availableUsers = computed(() => allUsers.value.filter((u) => !members.value.some((m) => m.userId === u.id)))
+const availableUsers = computed(() => allUsers.value.filter((u) => !members.value.some((m) => m.userId === u.userId)))
 
 const roleNamesOf = (row: any) => row.roleIds.map((id: number) => roles.value.find((r) => r.id === id)?.name).filter(Boolean)
 
@@ -87,7 +87,7 @@ async function load() {
   const [ms, rs, us] = await Promise.all([
     adminApi.listProjectMembers(props.projectId),
     adminApi.listRoles(),
-    adminApi.listUsers()
+    projectApi.listAssignableUsers()
   ])
   members.value = ms
   roles.value = rs

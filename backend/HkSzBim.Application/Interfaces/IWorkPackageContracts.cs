@@ -14,6 +14,7 @@ public interface IWorkPackageService
     Task DeleteAsync(int id, Guid deletedBy, CancellationToken ct = default);
     Task<WorkPackageDto> ChangeStatusAsync(int id, int statusId, Guid userId, CancellationToken ct = default);
     Task<WorkPackageDto> AssignAsync(int id, Guid? assigneeId, Guid userId, CancellationToken ct = default);
+    Task<WorkPackageDto> SetResponsibleAsync(int id, Guid? responsibleId, Guid userId, CancellationToken ct = default);
     Task<IReadOnlyList<int>> GetAllowedNextStatusesAsync(int id, CancellationToken ct = default);
     Task<WorkPackageDto> UpdateCustomValuesAsync(int id, UpdateCustomValuesRequest request, Guid userId, CancellationToken ct = default);
     Task<IReadOnlyList<Guid>> ToggleWatcherAsync(int id, Guid userId, CancellationToken ct = default);

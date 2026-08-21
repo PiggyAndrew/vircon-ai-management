@@ -47,6 +47,8 @@ export type ProjectPermissionKey =
   | 'edit_work_packages'        // 编辑工作包
   | 'delete_work_packages'      // 删除工作包
   | 'change_work_package_status'// 变更工作包状态
+  | 'assign_work_packages'     // 分配负责人
+  | 'work_package_assigned'    // 可被指派为负责人/执行人（被动权限）
   | 'assign_versions'           // 分配版本
   | 'manage_work_package_relations' // 管理工作包关系
   | 'manage_subtasks'           // 管理子任务

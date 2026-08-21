@@ -56,3 +56,8 @@ export async function updateProject(id: number, patch: Partial<Project>): Promis
 export async function deleteProject(id: number): Promise<void> {
   await http.delete(`/api/projects/${id}`)
 }
+
+// 可选用户列表（项目成员"添加成员"下拉，对所有登录用户开放）
+export async function listAssignableUsers(): Promise<{ userId: string; username: string; displayName: string }[]> {
+  return (await http.get('/api/projects/assignable_users')) || []
+}

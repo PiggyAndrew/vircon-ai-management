@@ -23,6 +23,7 @@ public class CreateWorkPackageRequest
     public int? StatusId { get; set; }
     public int? PriorityId { get; set; }
     public Guid? AssigneeId { get; set; }
+    public Guid? ResponsibleId { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? DueDate { get; set; }
     public int? DurationDays { get; set; }
@@ -58,6 +59,11 @@ public class AssignWorkPackageRequest
     public Guid? AssigneeId { get; set; }
 }
 
+public class SetWorkPackageResponsibleRequest
+{
+    public Guid? ResponsibleId { get; set; }
+}
+
 public class CustomValueDto
 {
     public int CustomFieldId { get; set; }
@@ -84,6 +90,8 @@ public class WorkPackageDto
     public string PriorityName { get; set; } = string.Empty;
     public Guid? AssigneeId { get; set; }
     public string? AssigneeName { get; set; }
+    public Guid? ResponsibleId { get; set; }
+    public string? ResponsibleName { get; set; }
     public Guid AuthorId { get; set; }
     public string? AuthorName { get; set; }
     public DateTime? StartDate { get; set; }

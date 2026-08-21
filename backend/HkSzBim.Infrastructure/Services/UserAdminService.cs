@@ -31,6 +31,20 @@ public class UserAdminService : IUserAdminService
         return result;
     }
 
+    public async Task<IReadOnlyList<AssignableUserDto>> ListAssignableAsync(CancellationToken ct = default)
+    {
+        var users = await _db.Users.AsNoTracking()
+            .OrderBy(u => u.UserName)
+            .Select(u => new AssignableUserDto
+            {
+                UserId = u.Id,
+                Username = u.UserName ?? string.Empty,
+                DisplayName = u.DisplayName
+            })
+            .ToListAsync(ct);
+        return users;
+    }
+
     public async Task<UserAdminDto> CreateAsync(CreateUserRequest request, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Username))

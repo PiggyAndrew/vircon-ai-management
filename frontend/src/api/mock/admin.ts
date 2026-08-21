@@ -48,6 +48,8 @@ export const projectPermissionDefs: ProjectPermissionDef[] = [
   { key: 'edit_work_packages', name: '编辑工作包', group: '工作包' },
   { key: 'delete_work_packages', name: '删除工作包', group: '工作包' },
   { key: 'change_work_package_status', name: '变更状态', group: '工作包' },
+  { key: 'assign_work_packages', name: '分配负责人', group: '工作包' },
+  { key: 'work_package_assigned', name: '可被指派为负责人', group: '工作包' },
   { key: 'assign_versions', name: '分配版本', group: '工作包' },
   { key: 'manage_work_package_relations', name: '管理工作包关系', group: '工作包' },
   { key: 'manage_subtasks', name: '管理子任务', group: '工作包' },
@@ -166,7 +168,7 @@ export const userGlobalRoles = reactive<UserGlobalRole[]>([
 // ---------- 项目角色（绑定到项目成员，项目内） ----------
 export const roles = reactive<Role[]>([
   { id: 1, name: '项目管理员', description: '项目内全权管理', isBuiltin: true, builtinKind: 'admin', permissions: projectPermissionDefs.map((p) => p.key) },
-  { id: 2, name: '项目成员', description: '执行与协作', isBuiltin: true, builtinKind: 'member', permissions: ['view_project', 'view_members', 'view_work_packages', 'add_work_packages', 'edit_work_packages', 'change_work_package_status', 'add_work_package_comments', 'edit_own_work_package_comments', 'add_work_package_attachments', 'add_work_package_watchers', 'delete_work_package_watchers', 'log_time', 'view_time_entries', 'view_wiki_pages', 'edit_wiki_pages', 'view_documents'] },
+  { id: 2, name: '项目成员', description: '执行与协作（可记工时/评论，可被指派为负责人，不可改任务属性或分配负责人）', isBuiltin: true, builtinKind: 'member', permissions: ['view_project', 'view_members', 'view_work_packages', 'work_package_assigned', 'add_work_package_comments', 'edit_own_work_package_comments', 'add_work_package_attachments', 'log_time', 'view_time_entries', 'view_wiki_pages', 'edit_wiki_pages', 'view_documents'] },
   { id: 3, name: '只读', description: '仅查看', isBuiltin: true, builtinKind: 'reader', permissions: ['view_project', 'view_members', 'view_work_packages', 'view_time_entries', 'view_wiki_pages', 'view_documents'] }
 ])
 

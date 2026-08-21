@@ -32,6 +32,11 @@
           <el-option v-for="m in members" :key="m.userId" :label="m.displayName" :value="m.userId" />
         </el-select>
       </el-form-item>
+      <el-form-item label="责任人">
+        <el-select v-model="form.responsibleId" clearable style="width: 100%">
+          <el-option v-for="m in members" :key="m.userId" :label="m.displayName" :value="m.userId" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="开始日期">
         <el-date-picker v-model="form.startDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
       </el-form-item>
@@ -87,6 +92,7 @@ const form = reactive<any>({
   statusId: undefined,
   priorityId: 2,
   assigneeId: undefined,
+  responsibleId: undefined,
   startDate: undefined,
   dueDate: undefined,
   estimatedHours: undefined,
@@ -122,7 +128,7 @@ watch(visible, (v) => {
   if (v) {
     Object.assign(form, {
       typeId: 1, subject: '', description: '', parentId: props.parentId, statusId: undefined,
-      priorityId: 2, assigneeId: undefined, startDate: undefined, dueDate: undefined,
+      priorityId: 2, assigneeId: undefined, responsibleId: undefined, startDate: undefined, dueDate: undefined,
       estimatedHours: undefined, versionId: undefined, categoryId: undefined
     })
     loadParents()

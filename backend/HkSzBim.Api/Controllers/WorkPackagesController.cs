@@ -101,6 +101,13 @@ public class WorkPackagesController : ApiControllerBase
         catch (BusinessException ex) { return Error(ex); }
     }
 
+    [HttpPut("{id:int}/responsible")]
+    public async Task<IActionResult> SetResponsible(int id, [FromBody] SetWorkPackageResponsibleRequest request)
+    {
+        try { return Ok(await _workPackages.SetResponsibleAsync(id, request.ResponsibleId, CurrentUserId())); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
     [HttpPut("{id:int}/custom_values")]
     public async Task<IActionResult> UpdateCustomValues(int id, [FromBody] UpdateCustomValuesRequest request)
     {

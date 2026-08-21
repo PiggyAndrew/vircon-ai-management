@@ -45,6 +45,8 @@ public static class ProjectPermissions
     public const string EditWorkPackages = "edit_work_packages";
     public const string DeleteWorkPackages = "delete_work_packages";
     public const string ChangeWorkPackageStatus = "change_work_package_status";
+    public const string AssignWorkPackages = "assign_work_packages";
+    public const string WorkPackageAssigned = "work_package_assigned";
     public const string AssignVersions = "assign_versions";
     public const string ManageWorkPackageRelations = "manage_work_package_relations";
     public const string ManageSubtasks = "manage_subtasks";
@@ -78,7 +80,7 @@ public static class ProjectPermissions
         ManageMembers, ViewMembers, InviteMembersByEmail, ManageVersions, ManageTypes,
         ManageCategories, SelectProjectModules, ViewProjectAttributes, EditProjectAttributes,
         ViewWorkPackages, AddWorkPackages, EditWorkPackages, DeleteWorkPackages,
-        ChangeWorkPackageStatus, AssignVersions, ManageWorkPackageRelations, ManageSubtasks,
+        ChangeWorkPackageStatus, AssignWorkPackages, WorkPackageAssigned, AssignVersions, ManageWorkPackageRelations, ManageSubtasks,
         AddWorkPackageComments, EditWorkPackageComments, EditOwnWorkPackageComments,
         AddWorkPackageAttachments, ViewWorkPackageWatchers, AddWorkPackageWatchers,
         DeleteWorkPackageWatchers, ExportWorkPackages, CopyWorkPackages, MoveWorkPackages,

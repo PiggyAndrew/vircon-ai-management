@@ -67,6 +67,14 @@ public class UserAdminDto
     public List<string> Roles { get; set; } = new();
 }
 
+/// <summary>可选用户（项目成员"添加成员"下拉用，对所有登录用户开放，不含敏感字段）。</summary>
+public class AssignableUserDto
+{
+    public Guid UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+}
+
 public class CreateUserRequest
 {
     public string Username { get; set; } = string.Empty;

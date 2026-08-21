@@ -15,8 +15,13 @@ public class ProjectsController : ApiControllerBase
     private const string ManagerRoles = $"{Roles.CompanyAdmin},{Roles.HkManager}";
 
     private readonly IProjectService _projects;
+    private readonly IUserAdminService _users;
 
-    public ProjectsController(IProjectService projects) => _projects = projects;
+    public ProjectsController(IProjectService projects, IUserAdminService users)
+    {
+        _projects = projects;
+        _users = users;
+    }
 
     /// <summary>项目列表。statusId 按项目状态筛；teamId 筛"该团队成员有承接任务"的项目。</summary>
     [HttpGet]
@@ -140,6 +145,14 @@ public class ProjectsController : ApiControllerBase
     public async Task<IActionResult> ListLifecyclePhases()
     {
         try { return Ok(await _projects.ListLifecyclePhasesAsync()); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    /// <summary>可选用户列表（项目成员"添加成员"下拉，对所有登录用户开放）。</summary>
+    [HttpGet("assignable_users")]
+    public async Task<IActionResult> ListAssignableUsers()
+    {
+        try { return Ok(await _users.ListAssignableAsync()); }
         catch (BusinessException ex) { return Error(ex); }
     }
 }

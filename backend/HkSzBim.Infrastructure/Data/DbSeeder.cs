@@ -116,17 +116,16 @@ public static class DbSeeder
                 {
                     Id = 2,
                     Name = "项目成员",
-                    Description = "执行与协作",
+                    Description = "执行与协作（可记工时/评论/推进自己的任务，不可改任务属性或分配负责人）",
                     IsBuiltin = true,
                     BuiltinKind = "member",
                     PermissionKeys = new List<string>
                     {
                         ProjectPermissions.ViewProject, ProjectPermissions.ViewMembers,
-                        ProjectPermissions.ViewWorkPackages, ProjectPermissions.AddWorkPackages,
-                        ProjectPermissions.EditWorkPackages, ProjectPermissions.ChangeWorkPackageStatus,
+                        ProjectPermissions.ViewWorkPackages,
+                        ProjectPermissions.WorkPackageAssigned,
                         ProjectPermissions.AddWorkPackageComments, ProjectPermissions.EditOwnWorkPackageComments,
-                        ProjectPermissions.AddWorkPackageAttachments, ProjectPermissions.AddWorkPackageWatchers,
-                        ProjectPermissions.DeleteWorkPackageWatchers,
+                        ProjectPermissions.AddWorkPackageAttachments,
                         ProjectPermissions.LogTime, ProjectPermissions.ViewTimeEntries,
                         ProjectPermissions.ViewWikiPages, ProjectPermissions.EditWikiPages,
                         ProjectPermissions.ViewDocuments

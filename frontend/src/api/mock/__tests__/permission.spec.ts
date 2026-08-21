@@ -20,7 +20,8 @@ describe('权限模型（基层）', () => {
     const readerRole = roles.find((r) => r.builtinKind === 'reader')!
     const { permissions } = rolesToPermissions([memberRole.id, readerRole.id])
     expect(permissions.has('view_work_packages')).toBe(true)
-    expect(permissions.has('add_work_packages')).toBe(true) // 成员有
+    expect(permissions.has('log_time')).toBe(true) // 成员可记工时
+    expect(permissions.has('edit_work_packages')).toBe(false) // 成员不可改任务
     expect(permissions.has('manage_members')).toBe(false) // 两个都没有
   })
 
@@ -30,7 +31,8 @@ describe('权限模型（基层）', () => {
       { userId: 'user-x', roleIds: [memberRole.id] }
     ])
     expect(perms.projectId).toBe(1)
-    expect(hasPermission(perms.permissions, 'edit_work_packages')).toBe(true)
+    expect(hasPermission(perms.permissions, 'add_work_package_comments')).toBe(true)
+    expect(hasPermission(perms.permissions, 'edit_work_packages')).toBe(false)
     expect(hasPermission(perms.permissions, 'edit_project')).toBe(false)
   })
 
@@ -44,7 +46,7 @@ describe('权限模型（基层）', () => {
 
   it('权限集可动态判断（hasPermission）', () => {
     const { permissions } = rolesToPermissions([roles.find((r) => r.builtinKind === 'admin')!.id])
-    const keys: PermissionKey[] = ['add_work_packages', 'edit_work_packages', 'change_work_package_status', 'log_time', 'edit_wiki_pages', 'manage_members']
+    const keys: PermissionKey[] = ['add_work_packages', 'edit_work_packages', 'change_work_package_status', 'assign_work_packages', 'log_time', 'edit_wiki_pages', 'manage_members']
     keys.forEach((k) => expect(hasPermission(permissions, k)).toBe(true))
   })
 })

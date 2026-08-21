@@ -48,6 +48,19 @@ export async function assignWorkPackage(id: number, assigneeId?: string): Promis
   return toWorkPackage(await http.put(`/api/work_packages/${id}/assignee`, { assigneeId: assigneeId || null }))
 }
 
+// 设置责任人（OpenProject responsible，对齐官方）
+export async function setResponsible(id: number, responsibleId?: string | null): Promise<WorkPackage> {
+  return toWorkPackage(await http.put(`/api/work_packages/${id}/responsible`, { responsibleId: responsibleId || null }))
+}
+
+// 评论 / 活动
+export async function addComment(id: number, note: string): Promise<any> {
+  return await http.post(`/api/work_packages/${id}/journals`, { note })
+}
+export async function listJournals(id: number): Promise<any[]> {
+  return (await http.get(`/api/work_packages/${id}/journals`)) || []
+}
+
 export async function toggleWatcher(id: number, _userId = ''): Promise<string[]> {
   const data = await http.post(`/api/work_packages/${id}/watch`)
   return data || []

@@ -23,19 +23,11 @@
             :key="i"
             class="day-label"
             :class="{ weekend: isWeekend(d.date), today: d.today }"
+            :style="{ width: dayWidth + 'px' }"
           >{{ d.label }}</span>
         </div>
-        <div class="day-grid">
-          <div
-            class="grid-col"
-            v-for="(d, i) in dayLabels"
-            :key="i"
-            :class="{ weekend: isWeekend(d.date) }"
-            :style="{ width: dayWidth + 'px' }"
-          ></div>
-        </div>
-        <div class="bars-layer">
-          <div v-for="wp in tree" :key="'b' + wp.id" class="bar-row">
+        <div class="grid-bars">
+          <div v-for="wp in tree" :key="'g' + wp.id" class="bar-row" :style="{ paddingLeft: (depth(wp) * 20) + 'px', '--dw': dayWidth + 'px' }">
             <div
               class="bar"
               :class="wp.typeId === 3 ? 'milestone' : ''"
@@ -158,16 +150,21 @@ onMounted(async () => {
 .rows { width: 220px; flex-shrink: 0; }
 .row { height: 36px; display: flex; align-items: center; border-bottom: 1px solid var(--op-gray-6); }
 .subject { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
-.timeline { position: relative; flex: 1; }
+.timeline { position: relative; flex: 1; min-width: 0; }
 .day-labels { display: flex; }
-.day-label { font-size: 10px; color: var(--op-gray-3); text-align: center; border-bottom: 1px solid var(--op-border); line-height: 18px; }
+.day-label {
+  font-size: 10px; color: var(--op-gray-3); text-align: center;
+  border-bottom: 1px solid var(--op-border); line-height: 18px; height: 18px;
+  box-sizing: border-box; overflow: hidden; flex-shrink: 0;
+}
 .day-label.weekend { background: var(--op-gray-6); color: var(--op-gray-4); }
 .day-label.today { background: #ffffe1; color: var(--op-main); font-weight: 700; }
-.day-grid { display: flex; position: absolute; top: 18px; }
-.grid-col { border-left: 1px solid var(--op-gray-6); height: 36px; }
-.grid-col.weekend { background: rgba(243, 243, 243, .6); }
-.bars-layer { position: absolute; top: 18px; left: 0; }
-.bar-row { height: 36px; position: relative; border-bottom: 1px solid var(--op-gray-6); }
+.grid-bars { position: relative; }
+.bar-row {
+  height: 36px; position: relative; border-bottom: 1px solid var(--op-gray-6);
+  background-image: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--dw, 24px) - 1px), var(--op-gray-6) calc(var(--dw, 24px) - 1px), var(--op-gray-6) var(--dw, 24px));
+}
+.bar-row.weekend-row { background-color: rgba(243, 243, 243, .4); }
 .bar {
   position: absolute;
   top: 8px;
@@ -181,15 +178,17 @@ onMounted(async () => {
   overflow: hidden;
   cursor: pointer;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 .bar:hover { background: var(--op-main-dark); }
 .bar-progress { position: absolute; left: 0; top: 0; height: 100%; background: var(--op-accent-dark); opacity: .85; }
 .bar-text { position: relative; z-index: 1; padding-left: 4px; }
-.bar.milestone { background: #e6a23c; width: 12px !important; }
+.bar.milestone { background: #e6a23c; width: 12px !important; border-radius: 50%; }
 .bar.milestone .bar-progress { display: none; }
+.bar.milestone .bar-text { display: none; }
 .today-line {
   position: absolute;
-  top: 0;
+  top: 18px;
   width: 2px;
   background: var(--op-danger);
   height: calc(100% - 18px);

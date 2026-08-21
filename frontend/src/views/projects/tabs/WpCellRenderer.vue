@@ -34,7 +34,7 @@
       size="small"
       placeholder="未指派"
       clearable
-      :disabled="!perm.has('edit_work_packages')"
+      :disabled="!perm.has('assign_work_packages')"
       @change="(v: any) => onAssign(row, v)"
       @click.stop
     >

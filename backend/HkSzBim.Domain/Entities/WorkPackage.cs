@@ -15,6 +15,7 @@ public class WorkPackage
     public int StatusId { get; set; }
     public int PriorityId { get; set; }
     public Guid? AssigneeId { get; set; }
+    public Guid? ResponsibleId { get; set; }
     public Guid AuthorId { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? DueDate { get; set; }

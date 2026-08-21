@@ -31,6 +31,7 @@ public interface IRoleService
 public interface IUserAdminService
 {
     Task<IReadOnlyList<UserAdminDto>> ListAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<AssignableUserDto>> ListAssignableAsync(CancellationToken ct = default);
     Task<UserAdminDto> CreateAsync(CreateUserRequest request, CancellationToken ct = default);
     Task<UserAdminDto> UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);

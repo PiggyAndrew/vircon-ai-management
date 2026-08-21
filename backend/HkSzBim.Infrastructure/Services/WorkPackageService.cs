@@ -81,6 +81,7 @@ public partial class WorkPackageService : IWorkPackageService
             StatusId = statusId,
             PriorityId = priorityId,
             AssigneeId = request.AssigneeId,
+            ResponsibleId = request.ResponsibleId,
             AuthorId = createdBy,
             StartDate = NormalizeUtc(request.StartDate),
             DueDate = NormalizeUtc(request.DueDate),
@@ -254,6 +255,29 @@ public partial class WorkPackageService : IWorkPackageService
 
         await AddJournalAsync(wp.Id, userId, JournalActions.Assign,
             assigneeId.HasValue ? "指派负责人" : "取消负责人", null, ct);
+
+        return (await BuildDtosAsync(new[] { wp }, ct)).First();
+    }
+
+    public async Task<WorkPackageDto> SetResponsibleAsync(int id, Guid? responsibleId, Guid userId, CancellationToken ct = default)
+    {
+        var wp = await _db.WorkPackages.FirstOrDefaultAsync(w => w.Id == id, ct);
+        if (wp is null)
+            throw new BusinessException(404, "工作包不存在");
+
+        if (responsibleId.HasValue && responsibleId != Guid.Empty)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == responsibleId.Value, ct);
+            if (user is null)
+                throw new BusinessException(404, "责任人不存在");
+        }
+
+        wp.ResponsibleId = responsibleId == Guid.Empty ? null : responsibleId;
+        wp.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+
+        await AddJournalAsync(wp.Id, userId, JournalActions.Assign,
+            responsibleId.HasValue ? "设置责任人" : "取消责任人", null, ct);
 
         return (await BuildDtosAsync(new[] { wp }, ct)).First();
     }
