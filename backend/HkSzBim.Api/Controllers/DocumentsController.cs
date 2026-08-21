@@ -16,11 +16,13 @@ public class DocumentsController : ApiControllerBase
 
     private readonly IDocumentService _documents;
     private readonly IReadinessService _readiness;
+    private readonly IProjectService _projects;
 
-    public DocumentsController(IDocumentService documents, IReadinessService readiness)
+    public DocumentsController(IDocumentService documents, IReadinessService readiness, IProjectService projects)
     {
         _documents = documents;
         _readiness = readiness;
+        _projects = projects;
     }
 
     [HttpPost("upload")]
@@ -28,6 +30,8 @@ public class DocumentsController : ApiControllerBase
     [Authorize(Roles = UploaderRoles)]
     public async Task<IActionResult> Upload([FromForm] int projectId, [FromForm] string? docType, IFormFile? file)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Documents);
+        if (gate is not null) return gate;
         try
         {
             if (file is null || file.Length == 0)
@@ -56,6 +60,8 @@ public class DocumentsController : ApiControllerBase
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int projectId)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Documents);
+        if (gate is not null) return gate;
         try
         {
             var result = await _documents.ListAsync(projectId);

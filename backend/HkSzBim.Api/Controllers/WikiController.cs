@@ -2,6 +2,7 @@ using System.Security.Claims;
 using HkSzBim.Application.Common;
 using HkSzBim.Application.DTOs;
 using HkSzBim.Application.Interfaces;
+using HkSzBim.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,12 +14,15 @@ namespace HkSzBim.Api.Controllers;
 public class WikiController : ApiControllerBase
 {
     private readonly IWikiService _wiki;
+    private readonly IProjectService _projects;
 
-    public WikiController(IWikiService wiki) => _wiki = wiki;
+    public WikiController(IWikiService wiki, IProjectService projects) { _wiki = wiki; _projects = projects; }
 
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int projectId)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Wiki);
+        if (gate is not null) return gate;
         try { return Ok(await _wiki.ListAsync(projectId)); }
         catch (BusinessException ex) { return Error(ex); }
     }
@@ -38,6 +42,8 @@ public class WikiController : ApiControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromQuery] int projectId, [FromBody] SaveWikiPageRequest request)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Wiki);
+        if (gate is not null) return gate;
         try { return Ok(await _wiki.SaveAsync(projectId, request, null, CurrentUserId())); }
         catch (BusinessException ex) { return Error(ex); }
     }

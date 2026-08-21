@@ -2,6 +2,7 @@ using System.Security.Claims;
 using HkSzBim.Application.Common;
 using HkSzBim.Application.DTOs;
 using HkSzBim.Application.Interfaces;
+using HkSzBim.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,8 +14,9 @@ namespace HkSzBim.Api.Controllers;
 public class TimeEntriesController : ApiControllerBase
 {
     private readonly ITimeEntryService _timeEntries;
+    private readonly IProjectService _projects;
 
-    public TimeEntriesController(ITimeEntryService timeEntries) => _timeEntries = timeEntries;
+    public TimeEntriesController(ITimeEntryService timeEntries, IProjectService projects) { _timeEntries = timeEntries; _projects = projects; }
 
     [HttpGet]
     public async Task<IActionResult> List(
@@ -24,6 +26,8 @@ public class TimeEntriesController : ApiControllerBase
         [FromQuery] DateTime? from,
         [FromQuery] DateTime? to)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Costs);
+        if (gate is not null) return gate;
         try
         {
             var query = new TimeEntryListQuery { WorkPackageId = workPackageId, ProjectId = projectId, UserId = userId, From = from, To = to };
@@ -38,6 +42,8 @@ public class TimeEntriesController : ApiControllerBase
         [FromQuery] int? projectId,
         [FromQuery] Guid? userId)
     {
+        var gate = await RequireModuleAsync(_projects, projectId, ProjectModules.Costs);
+        if (gate is not null) return gate;
         try
         {
             var query = new TimeEntryListQuery { WorkPackageId = workPackageId, ProjectId = projectId, UserId = userId };
@@ -49,6 +55,8 @@ public class TimeEntriesController : ApiControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateTimeEntryRequest request)
     {
+        var gate = await RequireModuleAsync(_projects, request.ProjectId, ProjectModules.Costs);
+        if (gate is not null) return gate;
         try { return Ok(await _timeEntries.CreateAsync(request, CurrentUserId())); }
         catch (BusinessException ex) { return Error(ex); }
     }
