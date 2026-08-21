@@ -30,6 +30,19 @@ public static class BusinessServicesExtensions
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<IProjectService, ProjectService>();
 
+        // ---- WorkPackage 体系（对齐 OpenProject，技术路线V2 §4） ----
+        services.AddScoped<IWorkPackageRepository, WorkPackageRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IAiRunRepository, AiRunRepository>();
+
+        services.AddScoped<IWorkPackageService, WorkPackageService>();
+        services.AddScoped<IWorkPackageSettingsService, WorkPackageSettingsService>();
+        services.AddScoped<ITimeEntryService, TimeEntryService>();
+        services.AddScoped<IWikiService, WikiService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IUserAdminService, UserAdminService>();
+        services.AddScoped<IAiAgentService, AiAgentService>();
+
         return services;
     }
 }
