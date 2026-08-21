@@ -183,9 +183,31 @@ public class Project {
     public string? ClientName { get; set; }
     public DateTime CreatedAt;
 }
-public class ProjectMember {                        // 项目成员 + 角色（项目级权限）
-    public int Id; public int ProjectId; public Guid UserId; public string RoleName;
+public class ProjectMember {                        // 项目成员 + 角色（项目级权限，对齐 OpenProject Membership）
+    public int Id; public int ProjectId; public Guid UserId; public List<int> RoleIds;   // 一个成员可绑定多个项目角色（Membership 多对多）
 }
+
+// 双层权限模型（对齐 OpenProject 官方：全局权限 + 项目权限；work_package/project_query 级留待后续阶段）
+// ① 全局权限：不依赖具体项目，由全局角色持有，绑定到用户（管理级）
+public class GlobalRole { public int Id; public string Name; public List<string> PermissionKeys; public bool IsBuiltin; }
+public class UserGlobalRole { public Guid UserId; public List<int> GlobalRoleIds; }
+//    全局权限点（对齐 OpenProject config/initializers/permissions.rb 的 permissible_on: :global）：
+//    add_project / create_user / manage_user / view_user_email / manage_placeholder_user
+//    / manage_public_project_queries / manage_roles（角色管理，OpenProject 属 admin 后台）
+// ② 项目权限：在具体项目内生效，由项目角色持有，通过 ProjectMember（Membership）绑定到成员
+public class Role { public int Id; public string Name; public List<string> PermissionKeys; public bool IsBuiltin; }
+//    项目权限点（对齐 OpenProject 官方命名）：
+//    项目组：view_project / search_project / edit_project / add_subprojects / copy_projects / archive_project
+//           / manage_members / view_members / invite_members_by_email / manage_versions / manage_types
+//           / manage_categories / select_project_modules / view_project_attributes / edit_project_attributes
+//    工作包组：view_work_packages / add_work_packages / edit_work_packages / delete_work_packages
+//            / change_work_package_status / assign_versions / manage_work_package_relations / manage_subtasks
+//            / add_work_package_comments / edit_work_package_comments / edit_own_work_package_comments
+//            / add_work_package_attachments / view_work_package_watchers / add_work_package_watchers
+//            / delete_work_package_watchers / export_work_packages / copy_work_packages / move_work_packages
+//    时间追踪组：log_time / view_time_entries
+//    Wiki 组：view_wiki_pages / edit_wiki_pages / manage_wiki
+//    文档组：view_documents / manage_documents
 ```
 
 ### 4.3 其他支撑实体

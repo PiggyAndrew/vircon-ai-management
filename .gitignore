@@ -29,3 +29,6 @@ postgres-data/
 .idea/
 *.swp
 .DS_Store
+
+# 本地参考（OpenProject 官方仓库源码副本，不提交）
+references/

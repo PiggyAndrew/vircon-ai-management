@@ -6,7 +6,7 @@ export interface UserInfo {
   username: string
   displayName: string
   role: string
-  teamId: number | null
+  teamId?: number | null
 }
 
 export const useUserStore = defineStore('user', {
@@ -17,6 +17,7 @@ export const useUserStore = defineStore('user', {
   getters: {
     role: (state) => state.user?.role || '',
     displayName: (state) => state.user?.displayName || '',
+    userId: (state) => state.user?.userId || '',
     isLoggedIn: (state) => !!state.token
   },
   actions: {

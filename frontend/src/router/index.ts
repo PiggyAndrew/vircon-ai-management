@@ -9,27 +9,9 @@ export interface MenuItem {
 }
 
 export const menus: MenuItem[] = [
-  { path: '/dashboard', title: '总览看板', icon: 'Odometer', roles: ['CompanyAdmin', 'HkManager', 'SzMember'] },
-  { path: '/projects', title: '项目管理', icon: 'Folder', roles: ['CompanyAdmin', 'HkManager'] },
-  { path: '/tasks', title: '任务派单', icon: 'List', roles: ['CompanyAdmin', 'HkManager', 'SzMember'] },
-  { path: '/documents', title: '资料管理', icon: 'Document', roles: ['CompanyAdmin', 'HkManager', 'SzMember'] },
-  { path: '/timesheets', title: '工时填报', icon: 'Clock', roles: ['CompanyAdmin', 'SzMember'] },
-  { path: '/orders', title: '订单打款', icon: 'Money', roles: ['CompanyAdmin', 'HkManager'] },
-  { path: '/reports', title: '月报', icon: 'DataAnalysis', roles: ['CompanyAdmin', 'HkManager'] },
-  { path: '/portal', title: '甲方门户', icon: 'User', roles: ['ClientViewer'] }
+  { path: '/projects', title: '项目', icon: 'Folder', roles: ['CompanyAdmin', 'HkManager', 'SzMember', 'ClientViewer'] },
+  { path: '/settings', title: '系统设置', icon: 'Setting', roles: ['CompanyAdmin'] }
 ]
-
-/** 菜单 path（去首斜杠）→ 页面组件映射；未列出的菜单降级 PlaceholderView */
-const viewMap = {
-  dashboard: () => import('../views/DashboardView.vue'),
-  reports: () => import('../views/ReportsView.vue'),
-  projects: () => import('../views/ProjectsView.vue'),
-  tasks: () => import('../views/TasksView.vue'),
-  documents: () => import('../views/DocumentsView.vue'),
-  timesheets: () => import('../views/TimesheetsView.vue'),
-  orders: () => import('../views/OrdersView.vue'),
-  portal: () => import('../views/PortalView.vue')
-}
 
 const routes = [
   {
@@ -42,16 +24,10 @@ const routes = [
     path: '/',
     component: () => import('../layouts/MainLayout.vue'),
     children: [
-      { path: '', redirect: '/dashboard' },
-      ...menus.map((m) => {
-        const key = m.path.replace('/', '') as keyof typeof viewMap
-        return {
-          path: m.path.replace('/', ''),
-          name: m.path.replace('/', ''),
-          component: viewMap[key] ?? (() => import('../views/PlaceholderView.vue')),
-          meta: { title: m.title, roles: m.roles }
-        }
-      })
+      { path: '', redirect: '/projects' },
+      { path: 'projects', name: 'projects', component: () => import('../views/projects/ProjectListView.vue'), meta: { title: '项目', roles: ['CompanyAdmin', 'HkManager', 'SzMember', 'ClientViewer'] } },
+      { path: 'projects/:id', name: 'project-detail', component: () => import('../views/projects/ProjectDetailView.vue'), meta: { title: '项目详情', roles: ['CompanyAdmin', 'HkManager', 'SzMember', 'ClientViewer'] } },
+      { path: 'settings', name: 'settings', component: () => import('../views/settings/SettingsView.vue'), meta: { title: '系统设置', roles: ['CompanyAdmin'] } }
     ]
   },
   {
@@ -72,7 +48,7 @@ router.beforeEach((to) => {
 
   const roles = (to.meta.roles as string[]) || []
   if (roles.length && !roles.includes(store.role)) {
-    return store.role === 'ClientViewer' ? '/portal' : '/dashboard'
+    return '/projects'
   }
   return true
 })

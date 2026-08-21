@@ -2,7 +2,7 @@
   <div class="login-wrap">
     <el-card class="login-card">
       <h2 class="title">港深 BIM AI 化系统</h2>
-      <p class="subtitle">统一标准 · 自动派单 · 实时质检</p>
+      <p class="subtitle">通用项目管理 · 工作包协作 · 智能适配</p>
       <el-form @submit.prevent="onSubmit">
         <el-form-item>
           <el-input v-model="username" placeholder="用户名" size="large" />
@@ -41,7 +41,7 @@ async function onSubmit() {
   loading.value = true
   try {
     await store.login(username.value, password.value)
-    const redirect = (route.query.redirect as string) || (store.role === 'ClientViewer' ? '/portal' : '/dashboard')
+    const redirect = (route.query.redirect as string) || '/projects'
     router.push(redirect)
   } catch {
     // 错误提示已在 http 拦截器或 mock 中处理
