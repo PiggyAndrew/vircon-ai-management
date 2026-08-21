@@ -74,3 +74,13 @@ export async function listProjectStatuses(): Promise<ProjectStatusDef[]> {
 export async function listLifecyclePhases(): Promise<ProjectLifecyclePhase[]> {
   return (await http.get('/api/projects/lifecycle_phases')) || []
 }
+
+// ---- 项目模块 ----
+export interface ProjectModuleDef {
+  key: string
+  name: string
+  isDefault: boolean
+}
+export async function listModules(): Promise<ProjectModuleDef[]> {
+  return (await http.get('/api/projects/modules')) || []
+}

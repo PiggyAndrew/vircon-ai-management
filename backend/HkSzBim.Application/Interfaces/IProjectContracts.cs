@@ -21,6 +21,8 @@ public interface IProjectService
     // 配置
     Task<IReadOnlyList<ProjectStatusDto>> ListProjectStatusesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ProjectLifecyclePhaseDto>> ListLifecyclePhasesAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<ProjectModuleDefDto>> ListModulesAsync(CancellationToken ct = default);
+    Task<bool> IsModuleEnabledAsync(int projectId, string moduleKey, CancellationToken ct = default);
 }
 
 public interface IProjectRepository

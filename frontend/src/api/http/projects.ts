@@ -28,6 +28,7 @@ const toProject = (dto: any): Project => ({
   isTemplate: dto.isTemplate,
   lifecyclePhaseId: dto.lifecyclePhaseId,
   clientName: dto.clientName,
+  enabledModules: dto.enabledModules || [],
   members: (dto.members || []).map((m: any) => ({
     userId: m.userId,
     displayName: m.userDisplayName || m.userId,

@@ -17,5 +17,6 @@ public class Project
     public bool IsTemplate { get; set; }
     public int? LifecyclePhaseId { get; set; }
     public string? ClientName { get; set; }
+    public List<string> EnabledModules { get; set; } = new();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

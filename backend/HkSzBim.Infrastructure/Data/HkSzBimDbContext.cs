@@ -57,6 +57,7 @@ public class HkSzBimDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, G
             e.HasOne<Project>().WithMany().HasForeignKey(p => p.ParentId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<ProjectStatusDef>().WithMany().HasForeignKey(p => p.StatusId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne<ProjectLifecyclePhase>().WithMany().HasForeignKey(p => p.LifecyclePhaseId).OnDelete(DeleteBehavior.SetNull);
+            JsonList(e.Property(p => p.EnabledModules));
         });
 
         builder.Entity<ProjectStatusDef>();
@@ -197,7 +198,7 @@ public class HkSzBimDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, G
     {
         var converter = new ValueConverter<List<T>, string>(
             v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-            v => JsonSerializer.Deserialize<List<T>>(v, (JsonSerializerOptions?)null) ?? new List<T>());
+            v => string.IsNullOrWhiteSpace(v) ? new List<T>() : JsonSerializer.Deserialize<List<T>>(v, (JsonSerializerOptions?)null) ?? new List<T>());
         var comparer = new ValueComparer<List<T>>(
             (a, b) => a!.SequenceEqual(b!),
             c => c.Aggregate(0, (acc, item) => HashCode.Combine(acc, (object?)item == null ? 0 : item.GetHashCode())),

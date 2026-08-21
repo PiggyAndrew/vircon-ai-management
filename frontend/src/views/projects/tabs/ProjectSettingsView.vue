@@ -53,16 +53,25 @@
         </div>
       </el-tab-pane>
 
-      <!-- 类别（对齐 OpenProject Project settings → Work packages → Categories） -->
-      <el-tab-pane label="类别" name="categories">
+      <!-- 模块（对齐 OpenProject Project settings → Modules，enabled_modules） -->
+      <el-tab-pane label="模块" name="modules">
         <div class="section">
-          <h3>工作包类别</h3>
-          <el-table :data="categories" border size="small">
-            <el-table-column prop="name" label="类别名称" />
-          </el-table>
-          <div class="add-row">
-            <el-input v-model="newCategory" placeholder="类别名称" size="small" style="width: 160px" />
-            <el-button size="small" type="primary" @click="addCategory">添加类别</el-button>
+          <h3>启用模块</h3>
+          <p class="hint">勾选的模块会在左侧项目菜单中显示；未启用的模块其页面与权限不生效。</p>
+          <div class="module-grid">
+            <el-checkbox
+              v-for="m in moduleDefs"
+              :key="m.key"
+              :model-value="enabledSet.has(m.key)"
+              :disabled="!perm.has('edit_project')"
+              @change="(v: any) => toggleModule(m.key, v)"
+            >
+              {{ m.name }}
+              <span v-if="m.isDefault" class="default-tag">默认</span>
+            </el-checkbox>
+          </div>
+          <div class="module-actions">
+            <el-button type="primary" :disabled="!perm.has('edit_project')" @click="saveModules">保存模块</el-button>
           </div>
         </div>
       </el-tab-pane>
@@ -74,8 +83,14 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { projectApi, settingsApi } from '../../../api'
+import type { ProjectModuleDef } from '../../../api/http/settings'
+import { usePermissionStore } from '../../../stores/permission'
+import { useUserStore } from '../../../stores/user'
 
 const props = defineProps<{ projectId: number }>()
+
+const perm = usePermissionStore()
+const userStore = useUserStore()
 
 const tab = ref('general')
 const loading = ref(false)
@@ -86,18 +101,25 @@ const categories = ref<any[]>([])
 const newVersion = ref<any>({ name: '', dueDate: undefined })
 const newCategory = ref('')
 
+// 模块
+const moduleDefs = ref<ProjectModuleDef[]>([])
+const enabledSet = ref<Set<string>>(new Set())
+
 async function load() {
   loading.value = true
-  const [p, sts, vers, cats] = await Promise.all([
+  const [p, sts, vers, cats, mods] = await Promise.all([
     projectApi.getProject(props.projectId),
     settingsApi.listProjectStatuses(),
     settingsApi.listVersions(props.projectId),
-    settingsApi.listCategories(props.projectId)
+    settingsApi.listCategories(props.projectId),
+    settingsApi.listModules()
   ])
   form.value = { ...p, startDate: p.startDate?.slice(0, 10) || undefined, dueDate: p.dueDate?.slice(0, 10) || undefined }
   statuses.value = sts
   versions.value = vers
   categories.value = cats
+  moduleDefs.value = mods
+  enabledSet.value = new Set(p.enabledModules || [])
   loading.value = false
 }
 
@@ -112,6 +134,24 @@ async function saveGeneral() {
       description: form.value.description
     })
     ElMessage.success('项目信息已保存')
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
+}
+
+function toggleModule(key: string, v: boolean) {
+  const next = new Set(enabledSet.value)
+  if (v) next.add(key)
+  else next.delete(key)
+  enabledSet.value = next
+}
+
+async function saveModules() {
+  try {
+    const project = await projectApi.getProject(props.projectId)
+    await projectApi.updateProject(props.projectId, { ...project, enabledModules: [...enabledSet.value] })
+    ElMessage.success('模块已保存')
     await load()
   } catch (e: any) {
     ElMessage.error(e.message)
@@ -142,11 +182,18 @@ async function addCategory() {
   }
 }
 
-onMounted(load)
+onMounted(async () => {
+  await load()
+  if (userStore.userId) await perm.loadForProject(props.projectId, userStore.userId)
+})
 </script>
 
 <style scoped>
 .section h3 { margin: 0 0 12px; }
 .setting-form { max-width: 520px; }
 .add-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.hint { color: var(--op-gray-3); font-size: 13px; margin: 0 0 12px; }
+.module-grid { display: flex; flex-wrap: wrap; gap: 16px 24px; max-width: 560px; }
+.default-tag { margin-left: 6px; font-size: 12px; color: var(--op-main); }
+.module-actions { margin-top: 16px; }
 </style>

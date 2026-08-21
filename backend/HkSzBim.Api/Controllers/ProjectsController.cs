@@ -148,6 +148,14 @@ public class ProjectsController : ApiControllerBase
         catch (BusinessException ex) { return Error(ex); }
     }
 
+    /// <summary>项目可用模块清单（权威来源，设置页"模块"tab 渲染用）。</summary>
+    [HttpGet("modules")]
+    public async Task<IActionResult> ListModules()
+    {
+        try { return Ok(await _projects.ListModulesAsync()); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
     /// <summary>可选用户列表（项目成员"添加成员"下拉，对所有登录用户开放）。</summary>
     [HttpGet("assignable_users")]
     public async Task<IActionResult> ListAssignableUsers()

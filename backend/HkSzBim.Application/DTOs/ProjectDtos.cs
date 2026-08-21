@@ -20,6 +20,8 @@ public class CreateProjectRequest
     public bool IsTemplate { get; set; }
     public int? LifecyclePhaseId { get; set; }
     public string? ClientName { get; set; }
+    /// <summary>启用模块清单（不传则用默认模块）。</summary>
+    public List<string>? EnabledModules { get; set; }
     /// <summary>从模板项目复制工作包结构（POST /api/projects 时带上）。</summary>
     public int? FromTemplateId { get; set; }
 }
@@ -36,6 +38,8 @@ public class UpdateProjectRequest
     public bool? IsTemplate { get; set; }
     public int? LifecyclePhaseId { get; set; }
     public string? ClientName { get; set; }
+    /// <summary>启用模块清单（null=不修改）。</summary>
+    public List<string>? EnabledModules { get; set; }
 }
 
 /// <summary>复制项目请求体（可留空，默认沿用源项目名）。</summary>
@@ -60,6 +64,7 @@ public class ProjectDto
     public int? LifecyclePhaseId { get; set; }
     public string? LifecyclePhaseName { get; set; }
     public string? ClientName { get; set; }
+    public List<string> EnabledModules { get; set; } = new();
     public List<ProjectMemberDto> Members { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public int TaskCount { get; set; }
@@ -106,4 +111,12 @@ public class ProjectLifecyclePhaseDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
+}
+
+/// <summary>项目模块定义（对齐 OpenProject enabled_modules 可选值），key 为模块标识。</summary>
+public class ProjectModuleDefDto
+{
+    public string Key { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public bool IsDefault { get; set; }
 }

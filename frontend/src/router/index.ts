@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '../stores/user'
+import { projectApi } from '../api'
 
 export interface MenuItem {
   path: string
@@ -14,6 +15,20 @@ export const menus: MenuItem[] = [
 ]
 
 const projectRoles = ['CompanyAdmin', 'HkManager', 'SzMember', 'ClientViewer']
+
+// 项目子路由 → 所需模块 key（core 表示始终可用，不依赖模块）
+const projectModuleByRoute: Record<string, string | 'core'> = {
+  overview: 'core',
+  table: 'work_package_tracking',
+  gantt: 'work_package_tracking',
+  board: 'board_view',
+  calendar: 'calendar_view',
+  roadmap: 'work_package_tracking',
+  time: 'costs',
+  wiki: 'wiki',
+  members: 'core',
+  settings: 'core'
+}
 
 const projectChildren = [
   { path: '', redirect: 'overview' },
@@ -63,7 +78,7 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const store = useUserStore()
   if (to.meta.public) return true
   if (!store.isLoggedIn) return { path: '/login', query: { redirect: to.fullPath } }
@@ -71,6 +86,23 @@ router.beforeEach((to) => {
   const roles = (to.meta.roles as string[]) || []
   if (roles.length && !roles.includes(store.role)) {
     return '/projects'
+  }
+
+  // 项目子路由：校验模块是否启用（对齐 OpenProject enabled_modules 驱动导航/页面）
+  const seg = to.path.split('/').filter(Boolean)
+  if (seg[0] === 'projects' && seg[2]) {
+    const projectId = Number(seg[1])
+    const required = projectModuleByRoute[seg[2]]
+    if (required && required !== 'core' && projectId) {
+      try {
+        const project = await projectApi.getProject(projectId)
+        if (!(project.enabledModules || []).includes(required)) {
+          return `/projects/${projectId}/overview`
+        }
+      } catch {
+        return `/projects/${projectId}/overview`
+      }
+    }
   }
   return true
 })

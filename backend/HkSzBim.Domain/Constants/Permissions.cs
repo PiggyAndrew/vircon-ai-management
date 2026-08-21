@@ -136,3 +136,26 @@ public static class AiRunStatus
     public const string Confirmed = "Confirmed";
     public const string Rejected = "Rejected";
 }
+
+/// <summary>项目模块清单（对齐 OpenProject enabled_modules：app/models/project.rb + 各插件 engine）。</summary>
+public static class ProjectModules
+{
+    public const string WorkPackageTracking = "work_package_tracking";
+    public const string Wiki = "wiki";
+    public const string CalendarView = "calendar_view";
+    public const string BoardView = "board_view";
+    public const string Costs = "costs";
+    public const string Documents = "documents";
+    public const string Activity = "activity";
+
+    public static readonly string[] All =
+    {
+        WorkPackageTracking, Wiki, CalendarView, BoardView, Costs, Documents, Activity
+    };
+
+    /// <summary>默认启用（新建项目默认开启的模块）。</summary>
+    public static readonly string[] Defaults =
+    {
+        WorkPackageTracking, Wiki, CalendarView, BoardView, Costs
+    };
+}

@@ -1,6 +1,7 @@
 using HkSzBim.Application.Common;
 using HkSzBim.Application.DTOs;
 using HkSzBim.Application.Interfaces;
+using HkSzBim.Domain.Constants;
 using HkSzBim.Domain.Entities;
 
 namespace HkSzBim.Application.Services;
@@ -74,6 +75,9 @@ public class ProjectService : IProjectService
             IsTemplate = request.IsTemplate,
             LifecyclePhaseId = request.LifecyclePhaseId,
             ClientName = request.ClientName?.Trim(),
+            EnabledModules = request.EnabledModules is { Count: > 0 }
+                ? NormalizeModules(request.EnabledModules)
+                : ProjectModules.Defaults.ToList(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -127,6 +131,8 @@ public class ProjectService : IProjectService
             project.LifecyclePhaseId = request.LifecyclePhaseId.Value;
         if (request.ClientName is not null)
             project.ClientName = request.ClientName.Trim();
+        if (request.EnabledModules is not null)
+            project.EnabledModules = NormalizeModules(request.EnabledModules);
         project.StartDate = startDate;
         project.DueDate = dueDate;
 
@@ -174,6 +180,7 @@ public class ProjectService : IProjectService
             IsTemplate = false,
             LifecyclePhaseId = source.LifecyclePhaseId,
             ClientName = source.ClientName,
+            EnabledModules = source.EnabledModules.ToList(),
             CreatedAt = DateTime.UtcNow
         };
         await _projects.AddAsync(copy, ct);
@@ -310,6 +317,39 @@ public class ProjectService : IProjectService
         return phases.Select(p => new ProjectLifecyclePhaseDto { Id = p.Id, Name = p.Name }).ToList();
     }
 
+    public Task<IReadOnlyList<ProjectModuleDefDto>> ListModulesAsync(CancellationToken ct = default)
+    {
+        var defaults = ProjectModules.Defaults.ToHashSet();
+        return Task.FromResult<IReadOnlyList<ProjectModuleDefDto>>(
+            ProjectModules.All
+                .Select(m => new ProjectModuleDefDto
+                {
+                    Key = m,
+                    Name = ModuleName(m),
+                    IsDefault = defaults.Contains(m)
+                })
+                .ToList());
+    }
+
+    public async Task<bool> IsModuleEnabledAsync(int projectId, string moduleKey, CancellationToken ct = default)
+    {
+        var project = await _projects.GetByIdAsync(projectId, ct);
+        if (project is null) return false;
+        return project.EnabledModules?.Contains(moduleKey) == true;
+    }
+
+    private static string ModuleName(string key) => key switch
+    {
+        ProjectModules.WorkPackageTracking => "工作包",
+        ProjectModules.Wiki => "Wiki",
+        ProjectModules.CalendarView => "日历",
+        ProjectModules.BoardView => "看板",
+        ProjectModules.Costs => "时间与成本",
+        ProjectModules.Documents => "文档",
+        ProjectModules.Activity => "活动",
+        _ => key
+    };
+
     // ---------- 私有 ----------
 
     private async Task UpdateMemberRolesInternalAsync(int projectId, Guid userId, List<int> roleIds, CancellationToken ct)
@@ -367,6 +407,13 @@ public class ProjectService : IProjectService
             ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
             : value;
 
+    /// <summary>模块列表规范化：去重 + 只保留已知模块，未知忽略。</summary>
+    private static List<string> NormalizeModules(IEnumerable<string> modules) =>
+        modules.Select(m => m.Trim())
+            .Where(m => ProjectModules.All.Contains(m))
+            .Distinct()
+            .ToList();
+
     private static ProjectDto ToDto(
         Project p, ProjectTaskCounts? counts,
         IReadOnlyDictionary<int, string> statusNames,
@@ -388,6 +435,7 @@ public class ProjectService : IProjectService
             LifecyclePhaseId = p.LifecyclePhaseId,
             LifecyclePhaseName = p.LifecyclePhaseId.HasValue ? phaseNames.GetValueOrDefault(p.LifecyclePhaseId.Value) : null,
             ClientName = p.ClientName,
+            EnabledModules = p.EnabledModules?.ToList() ?? new List<string>(),
             CreatedAt = p.CreatedAt,
             TaskCount = counts?.Total ?? 0,
             OpenTaskCount = counts?.Open ?? 0,

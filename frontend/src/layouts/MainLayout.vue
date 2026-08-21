@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
@@ -96,18 +96,36 @@ const projects = ref<any[]>([])
 const searchText = ref('')
 
 const projectMenus = [
-  { name: 'overview', label: '概览', icon: 'HomeFilled' },
-  { name: 'table', label: '工作包', icon: 'List' },
-  { name: 'gantt', label: '甘特图', icon: 'TrendCharts' },
-  { name: 'board', label: '看板', icon: 'Grid' },
-  { name: 'calendar', label: '日历', icon: 'Calendar' },
-  { name: 'roadmap', label: '路线图', icon: 'MapLocation' },
-  { name: 'time', label: '时间追踪', icon: 'Clock' },
-  { name: 'wiki', label: 'Wiki', icon: 'Document' },
-  { name: 'members', label: '成员', icon: 'UserFilled' },
-  { name: 'settings', label: '项目设置', icon: 'Setting', roles: ['CompanyAdmin', 'HkManager'] }
+  { name: 'overview', label: '概览', icon: 'HomeFilled', core: true },
+  { name: 'table', label: '工作包', icon: 'List', module: 'work_package_tracking' },
+  { name: 'gantt', label: '甘特图', icon: 'TrendCharts', module: 'work_package_tracking' },
+  { name: 'board', label: '看板', icon: 'Grid', module: 'board_view' },
+  { name: 'calendar', label: '日历', icon: 'Calendar', module: 'calendar_view' },
+  { name: 'roadmap', label: '路线图', icon: 'MapLocation', module: 'work_package_tracking' },
+  { name: 'time', label: '时间追踪', icon: 'Clock', module: 'costs' },
+  { name: 'wiki', label: 'Wiki', icon: 'Document', module: 'wiki' },
+  { name: 'members', label: '成员', icon: 'UserFilled', core: true },
+  { name: 'settings', label: '项目设置', icon: 'Setting', core: true, roles: ['CompanyAdmin', 'HkManager'] }
 ]
-const visibleProjectMenus = computed(() => projectMenus.filter((m) => !m.roles || m.roles.includes(store.role)))
+
+const currentModules = ref<string[]>([])
+async function refreshModules() {
+  if (!currentProjectId.value) { currentModules.value = []; return }
+  try {
+    const p = await projectApi.getProject(currentProjectId.value)
+    currentModules.value = p.enabledModules || []
+  } catch {
+    currentModules.value = []
+  }
+}
+
+const visibleProjectMenus = computed(() =>
+  projectMenus.filter((m) => {
+    if (m.roles && !m.roles.includes(store.role)) return false
+    if (m.core) return true
+    return currentModules.value.includes(m.module || '')
+  })
+)
 
 const currentProjectId = computed(() => Number(route.params.id) || null)
 const isInProject = computed(() => route.params.id !== undefined)
@@ -149,7 +167,10 @@ function onUserCommand(cmd: string) {
 
 onMounted(async () => {
   projects.value = await projectApi.listProjects()
+  await refreshModules()
 })
+
+watch(currentProjectId, () => { refreshModules() })
 </script>
 
 <style scoped>

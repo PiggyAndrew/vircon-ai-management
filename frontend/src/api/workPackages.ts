@@ -139,6 +139,7 @@ export interface Project {
   isTemplate: boolean
   lifecyclePhaseId?: number
   clientName?: string
+  enabledModules?: string[]
   members?: ProjectMember[]
   createdAt: string
 }
