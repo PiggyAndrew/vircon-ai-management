@@ -1,12 +1,11 @@
-// 阶段 A 前端统一 API 服务层
-// 当前全部走 mock（共享响应式数据，驱动各视图联动）。
-// 后端就绪后：仅需把每个模块内部改为调用真实 HTTP，签名不变，页面无需改动。
+// 前端统一 API 服务层（对接真实后端 HTTP API）
+// 后端地址由 httpClient 配置（VITE_API_BASE 或默认 http://localhost:5100）
 
-import * as wpApi from './mock/actions'
-import * as projApi from './mock/projects'
-import * as settingsModule from './mock/settings'
-import * as adminModule from './mock/admin'
-import * as permModule from './mock/permissions'
+import * as wpApi from './http/workPackages'
+import * as projApi from './http/projects'
+import * as settingsModule from './http/settings'
+import * as adminModule from './http/admin'
+import * as permModule from './http/permissions'
 
 export const workPackageApi = wpApi
 export const projectApi = projApi

@@ -1,3 +1,5 @@
+import http from './http/httpClient'
+
 export interface AuthUser {
   userId: string
   username: string
@@ -16,29 +18,19 @@ export interface LoginRequest {
   password: string
 }
 
-// mock 登录（阶段 A，后端未就绪前用）
-const accounts: Record<string, { password: string; user: AuthUser }> = {
-  admin: {
-    password: 'Passw0rd!',
-    user: { userId: '1', username: 'admin', displayName: '公司管理员', role: 'CompanyAdmin', teamId: null }
-  },
-  hk1: {
-    password: 'Passw0rd!',
-    user: { userId: '2', username: 'hk1', displayName: '香港经理', role: 'HkManager', teamId: 1 }
-  },
-  sz1: {
-    password: 'Passw0rd!',
-    user: { userId: '3', username: 'sz1', displayName: '深圳建模', role: 'SzMember', teamId: 2 }
-  },
-  client: {
-    password: 'Passw0rd!',
-    user: { userId: '4', username: 'client', displayName: '甲方只读', role: 'ClientViewer', teamId: null }
-  }
+// 真实后端登录：POST /api/auth/login
+export async function login(username: string, password: string): Promise<AuthResult> {
+  return await http.post('/api/auth/login', { username, password })
 }
 
-export async function login(username: string, password: string): Promise<AuthResult> {
-  await new Promise((r) => setTimeout(r, 200))
-  const acc = accounts[username]
-  if (!acc || acc.password !== password) throw new Error('用户名或密码错误')
-  return { token: `mock-token-${username}`, user: acc.user }
+// GET /api/auth/me：校验当前 token 并刷新用户信息
+export async function me(): Promise<AuthUser> {
+  const data = await http.get('/api/auth/me')
+  return {
+    userId: data.userId,
+    username: data.username,
+    displayName: data.displayName,
+    role: data.role,
+    teamId: data.teamId
+  }
 }

@@ -65,4 +65,81 @@ public class ProjectsController : ApiControllerBase
             return Error(ex);
         }
     }
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = ManagerRoles)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            await _projects.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (BusinessException ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [HttpPost("{id:int}/copy")]
+    [Authorize(Roles = ManagerRoles)]
+    public async Task<IActionResult> Copy(int id, [FromBody] CopyProjectRequest request)
+    {
+        try
+        {
+            var result = await _projects.CopyAsync(id, request);
+            return Ok(result);
+        }
+        catch (BusinessException ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    // ---- 成员（对齐统一契约 §6：GET/POST /api/projects/{id}/members） ----
+    [HttpGet("{id:int}/members")]
+    public async Task<IActionResult> ListMembers(int id)
+    {
+        try { return Ok(await _projects.ListMembersAsync(id)); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    [HttpPost("{id:int}/members")]
+    [Authorize(Roles = ManagerRoles)]
+    public async Task<IActionResult> AddMember(int id, [FromBody] AddProjectMemberRequest request)
+    {
+        try { return Ok(await _projects.AddMemberAsync(id, request)); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    [HttpPut("{id:int}/members/{userId:guid}")]
+    [Authorize(Roles = ManagerRoles)]
+    public async Task<IActionResult> UpdateMemberRoles(int id, Guid userId, [FromBody] UpdateProjectMemberRolesRequest request)
+    {
+        try { return Ok(await _projects.UpdateMemberRolesAsync(id, userId, request)); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    [HttpDelete("{id:int}/members/{userId:guid}")]
+    [Authorize(Roles = ManagerRoles)]
+    public async Task<IActionResult> RemoveMember(int id, Guid userId)
+    {
+        try { return Ok(await _projects.RemoveMemberAsync(id, userId)); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    // ---- 项目状态 / 生命周期（配置） ----
+    [HttpGet("statuses")]
+    public async Task<IActionResult> ListProjectStatuses()
+    {
+        try { return Ok(await _projects.ListProjectStatusesAsync()); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
+
+    [HttpGet("lifecycle_phases")]
+    public async Task<IActionResult> ListLifecyclePhases()
+    {
+        try { return Ok(await _projects.ListLifecyclePhasesAsync()); }
+        catch (BusinessException ex) { return Error(ex); }
+    }
 }

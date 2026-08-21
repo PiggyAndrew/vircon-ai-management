@@ -130,7 +130,7 @@ async function saveAssign(row: any) {
 
 async function load() {
   roles.value = await adminApi.listGlobalRoles()
-  permissionDefs.value = adminApi.globalPermissionDefs
+  permissionDefs.value = await adminApi.listGlobalPermissionDefs()
   users.value = await adminApi.listUsers()
   assignments.value = await Promise.all(users.value.map(async (u) => {
     const ids = await adminApi.getUserGlobalRoles(u.id)

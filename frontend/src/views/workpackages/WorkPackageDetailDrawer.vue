@@ -169,7 +169,7 @@ async function load() {
   startDate.value = wp.value.startDate?.slice(0, 10)
   dueDate.value = wp.value.dueDate?.slice(0, 10)
   isWatching.value = wp.value.watchers.includes(currentUserId.value)
-  allowedStatuses.value = statuses.value.filter((s) => workPackageApi.allowedNextStatuses(wp.value.statusId).includes(s.id))
+  allowedStatuses.value = statuses.value.filter((s) => workPackageApi.allowedNextStatuses(wp.value.id).includes(s.id))
   journals.value = buildJournals(wp.value)
   loading.value = false
 }
