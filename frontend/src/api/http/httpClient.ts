@@ -19,10 +19,19 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (res) => res.data,
   (err) => {
+    const status = err.response?.status
+    // 401：token 无效/过期 → 清理本地登录态，跳转登录页（登录接口本身除外）
+    if (status === 401 && !err.config?.url?.includes('/api/auth/login')) {
+      localStorage.removeItem('hk_bim_token')
+      localStorage.removeItem('hk_bim_user')
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+    }
     const data = err.response?.data
     const message = data?.error?.message || data?.message || err.message || '请求失败'
     const error = new Error(message) as Error & { status?: number }
-    error.status = err.response?.status
+    error.status = status
     throw error
   }
 )
