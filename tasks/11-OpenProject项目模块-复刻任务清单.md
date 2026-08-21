@@ -36,13 +36,13 @@
 ## 三、差距清单与分级（按优先级 P0/P1/P2）
 
 ### P0 — 必须（enabled_modules 打通闭环，当前缺口）
-| # | 差距 | 现状→目标 | 涉及 |
-|---|---|---|---|
-| G1 | 前端缺"模块"设置 tab | 设置页新增 Modules tab，勾选启用/停用模块（对齐官方 Modules 页） | ProjectSettingsView.vue |
-| G2 | Project 类型/映射缺 enabledModules | 补 `Project.enabledModules: string[]` + `toProject` 映射 | workPackages.ts / http/projects.ts |
-| G3 | 导航未按模块驱动 | MainLayout 项目菜单由项目 enabledModules 过滤（官方：勾选才出现菜单项） | MainLayout.vue |
-| G4 | 模块→权限未联动（T10） | 模块未启用则该模块权限/页面不生效（对齐 capabilities join） | 后端权限校验 + 前端菜单/路由守卫 |
-| G5 | 无模块启用副作用钩子 | 对齐 `after_create :module_enabled` 事件钩子（预留，如文档/仓库联动） | 后端服务 |
+| # | 差距 | 现状→目标 | 涉及 | 状态 |
+|---|---|---|---|---|
+| G1 | 前端缺"模块"设置 tab | 设置页新增 Modules tab，勾选启用/停用模块（对齐官方 Modules 页） | ProjectSettingsView.vue | ✅ |
+| G2 | Project 类型/映射缺 enabledModules | 补 `Project.enabledModules: string[]` + `toProject` 映射 | workPackages.ts / http/projects.ts | ✅ |
+| G3 | 导航未按模块驱动 | MainLayout 项目菜单由项目 enabledModules 过滤（官方：勾选才出现菜单项） | MainLayout.vue | ✅ |
+| G4 | 模块→权限未联动（T10） | 模块未启用则该模块权限/页面不生效（对齐 capabilities join） | 后端 RequireModuleAsync + 前端路由守卫/菜单 | ✅ |
+| G5 | 无模块启用副作用钩子 | 对齐 `after_create :module_enabled` 事件钩子（预留，如文档/仓库联动） | 后端服务 | 📋 预留 |
 
 ### P1 — 应做（项目设置完整分区，对齐官方 Project settings）
 | # | 差距 | 说明 |
@@ -62,13 +62,13 @@
 
 ## 四、分阶段推进计划（建议）
 
-### 阶段一：打通 enabled_modules 闭环（P0，G1–G5）
+### 阶段一：打通 enabled_modules 闭环（P0，G1–G5） ✅ 已完成
 1. 后端：确认已完成的 enabled_modules API 稳定（✅ 已做，先提交）
-2. 前端类型/映射补 enabledModules（G2）
-3. 前端设置页新增"模块"tab，勾选启用/停用（G1）
-4. 前端导航按模块驱动（G3）
-5. 模块→权限联动：路由守卫/菜单按模块+权限双重控制（G4）
-6. 验收：勾选/取消模块后菜单即时变化；未启用模块的页面不可访问
+2. 前端类型/映射补 enabledModules（G2）✅
+3. 前端设置页新增"模块"tab，勾选启用/停用（G1）✅
+4. 前端导航按模块驱动（G3）✅
+5. 模块→权限联动：路由守卫/菜单按模块+权限双重控制（G4）✅
+6. 验收：勾选/取消模块后菜单即时变化；未启用模块的页面不可访问 ✅
 
 ### 阶段二：项目设置完整分区（P1，G6–G9）
 7. 设置分区补齐（General/Life cycle/Work packages/Custom fields/Time and costs/Modules/...）
@@ -84,11 +84,12 @@
 13. 独立 enabled_modules 表 + 模块级权限 join（若需严格 1:1）
 
 ## 五、验收对照（每阶段交付前）
-- [ ] 后端 `dotnet build backend/HkSzBim.Api` + `dotnet test backend/HkSzBim.Tests` 全过
-- [ ] 前端 `npm run type-check` + `npm run build` + `npm test` 全过
-- [ ] 模块启用/停用闭环可操作、导航/权限联动生效
-- [ ] 对照官方 Project settings / Project home 文档逐项核对
-- [ ] 涉及需求/数据模型改动已回写 `tasks/00-统一契约.md` / 技术路线V2
+- [x] 后端 `dotnet build backend/HkSzBim.Api` + `dotnet test backend/HkSzBim.Tests` 全过 ✅ 74 tests pass
+- [x] 前端 `npm run type-check` + `npm run build` + `npm test` 全过 ✅
+- [x] 模块启用/停用闭环可操作、导航/权限联动生效 ✅ G1-G4 已完成
+- [ ] 对照官方 Project settings / Project home 文档逐项核对（阶段二再做）
+- [ ] 涉及需求/数据模型改动已回写 `tasks/00-统一契约.md` / 技术路线V2（阶段二再做）
 
 ## 记录
 - 2026-08-21：创建本文件，登记项目模块 1:1 复刻评估结论与分阶段任务清单
+- 2026-08-21 P0 完成（G1–G4）：后端 `GET /api/projects/modules` + `ProjectService` create/update/copy 模块逻辑；前端"模块" tab 勾选保存；MainLayout 菜单动态过滤（按 enabledModules）；前端路由守卫（直连未启用模块 → 重定向概览）；后端 `RequireModuleAsync` 门卫接入 Wiki/TimeEntries/Documents；74 tests pass，type-check OK。commit `092cfea` + `3c3a015`。
