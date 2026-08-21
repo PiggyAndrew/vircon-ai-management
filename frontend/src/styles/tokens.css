@@ -1,0 +1,86 @@
+/* OpenProject Spot 设计令牌（对齐 references/openproject frontend/src/app/spot/styles/tokens） */
+:root {
+  /* 品牌主色 */
+  --op-main: #1a67a3;
+  --op-main-dark: #034579;
+  --op-main-light: #d1e5f5;
+  --op-main-lighter: #eaf3fb;
+
+  /* 强调（成功） */
+  --op-accent: #308720;
+  --op-accent-dark: #007528;
+  --op-accent-light: #bfeeb6;
+
+  /* 危险 / 警告 / 信息 */
+  --op-danger: #d01100;
+  --op-danger-dark: #7d000d;
+  --op-danger-light: #f4aba9;
+  --op-warning: #ef9e56;
+  --op-flagged: #1cb6c0;
+
+  /* 中性灰阶 */
+  --op-gray-1: #333;
+  --op-gray-2: #555;
+  --op-gray-3: #878787;
+  --op-gray-4: #ccc;
+  --op-gray-5: #e0e0e0;
+  --op-gray-6: #f3f3f3;
+
+  /* 语义 */
+  --op-bg-app: #ffffff;
+  --op-bg-main: #ffffff;
+  --op-bg-muted: #f8f8f8;
+  --op-border: #e0e0e0;
+  --op-border-strong: #ccc;
+  --op-text: #333;
+  --op-text-muted: #878787;
+  --op-text-invert: #fff;
+
+  /* Element Plus 主色覆盖 */
+  --el-color-primary: #1a67a3;
+  --el-color-primary-light-3: #4a86b6;
+  --el-color-primary-light-5: #7aa6c9;
+  --el-color-primary-light-7: #aac5dc;
+  --el-color-primary-light-8: #c2d6e6;
+  --el-color-primary-light-9: #dbe8f3;
+  --el-color-primary-dark-2: #155286;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--op-text);
+  background: var(--op-bg-muted);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 通用元素组件风格微调 */
+.el-card {
+  --el-card-border-color: var(--op-border);
+  box-shadow: none !important;
+}
+.el-table {
+  --el-table-border-color: var(--op-border);
+  --el-table-header-bg-color: var(--op-gray-6);
+  --el-table-header-text-color: var(--op-gray-2);
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--op-gray-2);
+}
+.el-button--primary {
+  --el-button-bg-color: var(--op-main);
+  --el-button-border-color: var(--op-main);
+  --el-button-hover-bg-color: var(--op-main-dark);
+  --el-button-hover-border-color: var(--op-main-dark);
+}
+.el-tag {
+  --el-tag-border-radius: 3px;
+}

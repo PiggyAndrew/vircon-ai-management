@@ -149,14 +149,39 @@ const uname = (id?: string) => users.find((u) => u.id === id)?.name
 
 export const workPackages = reactive<WorkPackage[]>([])
 workPackages.push(
-  { id: 1, projectId: 1, typeId: 2, subject: '项目准备阶段', description: '立项与范围确认', statusId: 4, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAgo(18), dueDate: daysAgo(2), durationDays: 16, estimatedHours: 40, loggedHours: 42, percentDone: 100, createdAt: daysAgo(18), updatedAt: daysAgo(2), customValues: [], watchers: [] },
-  { id: 2, projectId: 1, typeId: 1, parentId: 1, subject: '需求调研', description: '收集甲方需求', statusId: 4, priorityId: 2, assigneeId: '2', assigneeName: uname('2'), authorId: '2', authorName: '香港经理', startDate: daysAgo(18), dueDate: daysAgo(10), durationDays: 8, estimatedHours: 16, loggedHours: 15, percentDone: 100, versionId: 1, createdAt: daysAgo(18), updatedAt: daysAgo(10), customValues: [{ customFieldId: 1, value: '建筑' }], watchers: ['2'] },
-  { id: 3, projectId: 1, typeId: 1, parentId: 1, subject: '建筑模型初稿', description: '首层至标准层建模', statusId: 2, priorityId: 3, assigneeId: '3', assigneeName: uname('3'), authorId: '2', authorName: '香港经理', startDate: daysAgo(9), dueDate: daysAhead(5), durationDays: 14, estimatedHours: 32, loggedHours: 18, percentDone: 60, versionId: 1, categoryId: 1, customValues: [{ customFieldId: 1, value: '建筑' }, { customFieldId: 2, value: 'LOD350' }], watchers: ['2'], createdAt: daysAgo(9), updatedAt: daysAgo(1) },
-  { id: 4, projectId: 1, typeId: 1, parentId: 1, subject: '结构图纸复核', statusId: 1, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAhead(1), dueDate: daysAhead(8), durationDays: 7, estimatedHours: 16, loggedHours: 0, percentDone: 0, versionId: 1, categoryId: 1, createdAt: daysAgo(3), updatedAt: daysAgo(3), customValues: [], watchers: [] },
-  { id: 5, projectId: 1, typeId: 4, parentId: 1, subject: '门窗族冲突', description: '门窗与结构梁碰撞', statusId: 3, priorityId: 4, assigneeId: '3', assigneeName: uname('3'), authorId: '3', authorName: '深圳建模', startDate: daysAgo(2), dueDate: daysAhead(2), durationDays: 4, estimatedHours: 8, loggedHours: 5, percentDone: 70, versionId: 2, categoryId: 2, customValues: [], watchers: ['2', '3'], createdAt: daysAgo(2), updatedAt: daysAgo(0) },
-  { id: 6, projectId: 1, typeId: 3, subject: '一期交付里程碑', description: '模型交付甲方', statusId: 1, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAhead(28), dueDate: daysAhead(28), durationDays: 0, estimatedHours: 0, loggedHours: 0, percentDone: 0, versionId: 1, createdAt: daysAgo(5), updatedAt: daysAgo(5), customValues: [], watchers: [] },
-  { id: 7, projectId: 2, typeId: 1, subject: '机电管线综合', description: '风管/桥架避让', statusId: 2, priorityId: 3, assigneeId: '5', assigneeName: uname('5'), authorId: '2', authorName: '香港经理', startDate: daysAgo(6), dueDate: daysAhead(10), durationDays: 16, estimatedHours: 40, loggedHours: 22, percentDone: 55, versionId: 3, categoryId: 3, customValues: [{ customFieldId: 1, value: '机电' }], watchers: ['2'], createdAt: daysAgo(6), updatedAt: daysAgo(1) },
-  { id: 8, projectId: 2, typeId: 4, subject: '风管穿梁碰撞', statusId: 1, priorityId: 2, assigneeId: '5', assigneeName: uname('5'), authorId: '5', authorName: '深圳机电', startDate: daysAhead(2), dueDate: daysAhead(6), durationDays: 4, estimatedHours: 8, loggedHours: 0, percentDone: 0, versionId: 3, createdAt: daysAgo(2), updatedAt: daysAgo(2), customValues: [], watchers: [] }
+  { id: 1, projectId: 1, typeId: 2, subject: '项目准备阶段', description: '立项与范围确认', statusId: 4, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAgo(18), dueDate: daysAgo(2), durationDays: 16, estimatedHours: 40, loggedHours: 42, percentDone: 100, createdAt: daysAgo(18), updatedAt: daysAgo(2), customValues: [], watchers: [], journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(18) },
+    { userId: '2', userDisplayName: '香港经理', action: 'status', note: '流转到：已完成', createdAt: daysAgo(2) }
+  ] },
+  { id: 2, projectId: 1, typeId: 1, parentId: 1, subject: '需求调研', description: '收集甲方需求', statusId: 4, priorityId: 2, assigneeId: '2', assigneeName: uname('2'), authorId: '2', authorName: '香港经理', startDate: daysAgo(18), dueDate: daysAgo(10), durationDays: 8, estimatedHours: 16, loggedHours: 15, percentDone: 100, versionId: 1, createdAt: daysAgo(18), updatedAt: daysAgo(10), customValues: [{ customFieldId: 1, value: '建筑' }], watchers: ['2'], journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(18) },
+    { userId: '2', userDisplayName: '香港经理', action: 'assign', note: '指派给：香港经理', createdAt: daysAgo(15) },
+    { userId: '2', userDisplayName: '香港经理', action: 'status', note: '流转到：已完成', createdAt: daysAgo(10) }
+  ] },
+  { id: 3, projectId: 1, typeId: 1, parentId: 1, subject: '建筑模型初稿', description: '首层至标准层建模', statusId: 2, priorityId: 3, assigneeId: '3', assigneeName: uname('3'), authorId: '2', authorName: '香港经理', startDate: daysAgo(9), dueDate: daysAhead(5), durationDays: 14, estimatedHours: 32, loggedHours: 18, percentDone: 60, versionId: 1, categoryId: 1, customValues: [{ customFieldId: 1, value: '建筑' }, { customFieldId: 2, value: 'LOD350' }], watchers: ['2'], createdAt: daysAgo(9), updatedAt: daysAgo(1), journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(9) },
+    { userId: '2', userDisplayName: '香港经理', action: 'assign', note: '指派给：深圳建模', createdAt: daysAgo(9) },
+    { userId: '3', userDisplayName: '深圳建模', action: 'comment', note: '首层完成，标准层进行中', createdAt: daysAgo(2) },
+    { userId: '3', userDisplayName: '深圳建模', action: 'time', note: '记录 8h 工时', createdAt: daysAgo(2) }
+  ] },
+  { id: 4, projectId: 1, typeId: 1, parentId: 1, subject: '结构图纸复核', statusId: 1, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAhead(1), dueDate: daysAhead(8), durationDays: 7, estimatedHours: 16, loggedHours: 0, percentDone: 0, versionId: 1, categoryId: 1, createdAt: daysAgo(3), updatedAt: daysAgo(3), customValues: [], watchers: [], journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(3) }
+  ] },
+  { id: 5, projectId: 1, typeId: 4, parentId: 1, subject: '门窗族冲突', description: '门窗与结构梁碰撞', statusId: 3, priorityId: 4, assigneeId: '3', assigneeName: uname('3'), authorId: '3', authorName: '深圳建模', startDate: daysAgo(2), dueDate: daysAhead(2), durationDays: 4, estimatedHours: 8, loggedHours: 5, percentDone: 70, versionId: 2, categoryId: 2, customValues: [], watchers: ['2', '3'], createdAt: daysAgo(2), updatedAt: daysAgo(0), journals: [
+    { userId: '3', userDisplayName: '深圳建模', action: 'create', createdAt: daysAgo(2) },
+    { userId: '3', userDisplayName: '深圳建模', action: 'comment', note: '已定位 3 处碰撞，正在调整族', createdAt: daysAgo(1) },
+    { userId: '2', userDisplayName: '香港经理', action: 'status', note: '流转到：待验收', createdAt: daysAgo(0) }
+  ] },
+  { id: 6, projectId: 1, typeId: 3, subject: '一期交付里程碑', description: '模型交付甲方', statusId: 1, priorityId: 2, authorId: '2', authorName: '香港经理', startDate: daysAhead(28), dueDate: daysAhead(28), durationDays: 0, estimatedHours: 0, loggedHours: 0, percentDone: 0, versionId: 1, createdAt: daysAgo(5), updatedAt: daysAgo(5), customValues: [], watchers: [], journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(5) }
+  ] },
+  { id: 7, projectId: 2, typeId: 1, subject: '机电管线综合', description: '风管/桥架避让', statusId: 2, priorityId: 3, assigneeId: '5', assigneeName: uname('5'), authorId: '2', authorName: '香港经理', startDate: daysAgo(6), dueDate: daysAhead(10), durationDays: 16, estimatedHours: 40, loggedHours: 22, percentDone: 55, versionId: 3, categoryId: 3, customValues: [{ customFieldId: 1, value: '机电' }], watchers: ['2'], createdAt: daysAgo(6), updatedAt: daysAgo(1), journals: [
+    { userId: '2', userDisplayName: '香港经理', action: 'create', createdAt: daysAgo(6) },
+    { userId: '5', userDisplayName: '深圳机电', action: 'comment', note: '风管避让完成，桥架调整中', createdAt: daysAgo(1) }
+  ] },
+  { id: 8, projectId: 2, typeId: 4, subject: '风管穿梁碰撞', statusId: 1, priorityId: 2, assigneeId: '5', assigneeName: uname('5'), authorId: '5', authorName: '深圳机电', startDate: daysAhead(2), dueDate: daysAhead(6), durationDays: 4, estimatedHours: 8, loggedHours: 0, percentDone: 0, versionId: 3, createdAt: daysAgo(2), updatedAt: daysAgo(2), customValues: [], watchers: [], journals: [
+    { userId: '5', userDisplayName: '深圳机电', action: 'create', createdAt: daysAgo(2) }
+  ] }
 )
 
 export const timeEntries = reactive<TimeEntry[]>([])

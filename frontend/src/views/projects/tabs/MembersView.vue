@@ -1,44 +1,54 @@
 <template>
   <div class="members">
     <div class="toolbar">
-      <el-button type="primary" size="small" @click="openAdd">添加成员</el-button>
+      <el-button v-if="canManage" type="primary" size="small" @click="openAdd">
+        <el-icon style="margin-right: 4px"><Plus /></el-icon>添加成员
+      </el-button>
     </div>
     <el-table :data="members" border size="small" v-loading="loading">
-      <el-table-column prop="userDisplayName" label="成员" width="120" />
-      <el-table-column label="角色" min-width="220">
+      <el-table-column label="成员" width="180">
+        <template #default="{ row }">
+          <div class="member-cell">
+            <el-avatar :size="28" class="member-avatar">{{ row.userDisplayName?.slice(0, 1) }}</el-avatar>
+            <span class="member-name">{{ row.userDisplayName }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="角色" min-width="240">
         <template #default="{ row }">
           <el-select
             v-model="row.roleIds"
             multiple
             size="small"
             style="width: 100%"
+            :disabled="!canManage"
             @change="(v: any) => onRoleChange(row, v)"
           >
             <el-option v-for="r in roles" :key="r.id" :label="r.name" :value="r.id" />
           </el-select>
         </template>
       </el-table-column>
-      <el-table-column label="权限摘要" min-width="200">
+      <el-table-column label="权限摘要" min-width="220">
         <template #default="{ row }">
-          <el-tag v-for="rn in roleNamesOf(row)" :key="rn" size="small" style="margin-right: 4px">{{ rn }}</el-tag>
+          <el-tag v-for="rn in roleNamesOf(row)" :key="rn" size="small" effect="plain" style="margin-right: 4px">{{ rn }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="80">
+      <el-table-column label="操作" width="80" align="center">
         <template #default="{ row }">
-          <el-button link type="danger" size="small" @click="onRemove(row)">移除</el-button>
+          <el-button v-if="canManage" link type="danger" size="small" @click="onRemove(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <el-dialog v-model="addVisible" title="添加成员" width="420px">
       <el-form label-width="60px">
-        <el-form-item label="用户">
-          <el-select v-model="addForm.userId" style="width: 100%" filterable>
+        <el-form-item label="用户" required>
+          <el-select v-model="addForm.userId" filterable style="width: 100%" placeholder="选择用户">
             <el-option v-for="u in availableUsers" :key="u.id" :label="`${u.displayName} (${u.username})`" :value="u.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="角色">
-          <el-select v-model="addForm.roleIds" multiple style="width: 100%">
+        <el-form-item label="角色" required>
+          <el-select v-model="addForm.roleIds" multiple style="width: 100%" placeholder="至少选择一个角色">
             <el-option v-for="r in roles" :key="r.id" :label="r.name" :value="r.id" />
           </el-select>
         </el-form-item>
@@ -53,7 +63,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminApi } from '../../../api'
+import { useUserStore } from '../../../stores/user'
 
 const props = defineProps<{ projectId: number }>()
 
@@ -63,7 +75,9 @@ const allUsers = ref<any[]>([])
 const loading = ref(false)
 const addVisible = ref(false)
 const addForm = ref<any>({ userId: undefined, roleIds: [] })
+const userStore = useUserStore()
 
+const canManage = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 const availableUsers = computed(() => allUsers.value.filter((u) => !members.value.some((m) => m.userId === u.id)))
 
 const roleNamesOf = (row: any) => row.roleIds.map((id: number) => roles.value.find((r) => r.id === id)?.name).filter(Boolean)
@@ -87,18 +101,23 @@ function openAdd() {
 }
 
 async function onAdd() {
-  if (!addForm.value.userId || !addForm.value.roleIds.length) return
+  if (!addForm.value.userId) return ElMessage.warning('请选择用户')
+  if (!addForm.value.roleIds.length) return ElMessage.warning('请选择至少一个角色')
   await adminApi.addProjectMember(props.projectId, addForm.value.userId, addForm.value.roleIds)
   addVisible.value = false
+  ElMessage.success('成员已添加')
   await load()
 }
 
 async function onRoleChange(row: any, roleIds: number[]) {
   await adminApi.updateProjectMemberRoles(props.projectId, row.userId, roleIds)
+  ElMessage.success('角色已更新')
 }
 
 async function onRemove(row: any) {
+  await ElMessageBox.confirm(`确认移除成员「${row.userDisplayName}」？`, '移除成员', { type: 'warning' })
   await adminApi.removeProjectMember(props.projectId, row.userId)
+  ElMessage.success('已移除')
   await load()
 }
 
@@ -107,4 +126,7 @@ onMounted(load)
 
 <style scoped>
 .toolbar { margin-bottom: 10px; }
+.member-cell { display: flex; align-items: center; gap: 8px; }
+.member-avatar { background: var(--op-main); color: #fff; flex-shrink: 0; }
+.member-name { font-size: 13px; }
 </style>

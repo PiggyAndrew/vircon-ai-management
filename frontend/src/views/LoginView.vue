@@ -1,21 +1,31 @@
 <template>
   <div class="login-wrap">
-    <el-card class="login-card">
-      <h2 class="title">港深 BIM AI 化系统</h2>
-      <p class="subtitle">通用项目管理 · 工作包协作 · 智能适配</p>
+    <div class="login-card">
+      <div class="brand-head">
+        <div class="brand-logo">港深</div>
+        <div class="brand-title">港深 BIM AI 化系统</div>
+        <div class="brand-sub">通用项目管理 · 工作包协作 · 智能适配</div>
+      </div>
       <el-form @submit.prevent="onSubmit">
         <el-form-item>
-          <el-input v-model="username" placeholder="用户名" size="large" />
+          <el-input v-model="username" placeholder="用户名" size="large">
+            <template #prefix><el-icon><User /></el-icon></template>
+          </el-input>
         </el-form-item>
         <el-form-item>
-          <el-input v-model="password" type="password" placeholder="密码" size="large" show-password />
+          <el-input v-model="password" type="password" placeholder="密码" size="large" show-password>
+            <template #prefix><el-icon><Lock /></el-icon></template>
+          </el-input>
         </el-form-item>
         <el-button type="primary" size="large" class="login-btn" :loading="loading" @click="onSubmit">
           登录
         </el-button>
       </el-form>
-      <div class="tips">测试账号：admin / hk1 / sz1 / client　密码：Passw0rd!</div>
-    </el-card>
+      <div class="tips">
+        <div>测试账号：admin / hk1 / sz1 / client</div>
+        <div>密码：Passw0rd!</div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -44,7 +54,7 @@ async function onSubmit() {
     const redirect = (route.query.redirect as string) || '/projects'
     router.push(redirect)
   } catch {
-    // 错误提示已在 http 拦截器或 mock 中处理
+    ElMessage.error('用户名或密码错误')
   } finally {
     loading.value = false
   }
@@ -57,29 +67,28 @@ async function onSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1f3b73 0%, #2a5aa8 100%);
+  background: linear-gradient(135deg, #0f2d4e 0%, #1a67a3 100%);
 }
 .login-card {
-  width: 380px;
-  padding: 12px 8px;
+  width: 400px;
+  padding: 36px 32px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
 }
-.title {
-  text-align: center;
-  margin: 0 0 4px;
+.brand-head { text-align: center; margin-bottom: 24px; }
+.brand-logo {
+  display: inline-block;
+  background: var(--op-main);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 6px;
+  margin-bottom: 12px;
 }
-.subtitle {
-  text-align: center;
-  color: #999;
-  margin: 0 0 20px;
-  font-size: 13px;
-}
-.login-btn {
-  width: 100%;
-}
-.tips {
-  margin-top: 14px;
-  font-size: 12px;
-  color: #bbb;
-  text-align: center;
-}
+.brand-title { font-size: 20px; font-weight: 700; color: var(--op-main-dark); }
+.brand-sub { color: var(--op-gray-3); font-size: 13px; margin-top: 4px; }
+.login-btn { width: 100%; }
+.tips { margin-top: 16px; font-size: 12px; color: var(--op-gray-3); text-align: center; line-height: 1.7; }
 </style>

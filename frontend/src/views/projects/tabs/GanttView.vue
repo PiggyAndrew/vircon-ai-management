@@ -2,8 +2,15 @@
   <div class="gantt">
     <div class="toolbar">
       <span class="hint">甘特图（按日期排布，含父子层级）</span>
+      <div class="zoom-group">
+        <el-button-group>
+          <el-button size="small" @click="zoomOut">-</el-button>
+          <el-button size="small" @click="zoomIn">+</el-button>
+        </el-button-group>
+        <span class="zoom-label">{{ dayWidth }}px/天</span>
+      </div>
     </div>
-    <div class="gantt-body">
+    <div class="gantt-body" :style="{ width: ganttWidth + 'px' }">
       <div class="rows">
         <div v-for="wp in tree" :key="wp.id" class="row" :style="{ paddingLeft: (depth(wp) * 20) + 'px' }">
           <span class="subject">{{ wp.subject }}</span>
@@ -11,10 +18,21 @@
       </div>
       <div class="timeline">
         <div class="day-labels">
-          <span v-for="(d, i) in dayLabels" :key="i" class="day-label">{{ d }}</span>
+          <span
+            v-for="(d, i) in dayLabels"
+            :key="i"
+            class="day-label"
+            :class="{ weekend: isWeekend(d.date), today: d.today }"
+          >{{ d.label }}</span>
         </div>
         <div class="day-grid">
-          <div class="grid-col" v-for="(_, i) in dayLabels" :key="i" :style="{ width: dayWidth + 'px' }"></div>
+          <div
+            class="grid-col"
+            v-for="(d, i) in dayLabels"
+            :key="i"
+            :class="{ weekend: isWeekend(d.date) }"
+            :style="{ width: dayWidth + 'px' }"
+          ></div>
         </div>
         <div class="bars-layer">
           <div v-for="wp in tree" :key="'b' + wp.id" class="bar-row">
@@ -24,9 +42,13 @@
               :style="barStyle(wp)"
               :title="wp.subject"
               @click="$emit('open-detail', wp.id)"
-            >{{ wp.subject }}</div>
+            >
+              <span class="bar-progress" :style="{ width: progressWidth(wp) + '%' }"></span>
+              <span class="bar-text">{{ wp.subject }}</span>
+            </div>
           </div>
         </div>
+        <div class="today-line" :style="{ left: todayLeft + 'px' }"></div>
       </div>
     </div>
   </div>
@@ -42,7 +64,7 @@ const emit = defineEmits<{ (e: 'open-detail', id: number): void }>()
 const workPackages = ref<any[]>([])
 const minDate = ref<Date>(new Date())
 const maxDate = ref<Date>(new Date())
-const dayWidth = 24
+const dayWidth = ref(24)
 
 const depthMap = ref<Record<number, number>>({})
 
@@ -60,34 +82,56 @@ function computeDepth(list: any[]) {
 }
 
 const tree = computed(() => {
-  // 平铺展示（用 depth 缩进表现层级），里程碑排在末端
   return [...workPackages.value].sort((a, b) => (a.typeId === 3 ? 1 : 0) - (b.typeId === 3 ? 1 : 0))
 })
 
 const depth = (wp: any) => depthMap.value[wp.id] ?? 0
 
 const totalDays = computed(() => Math.max(1, Math.round((maxDate.value.getTime() - minDate.value.getTime()) / 86400000)))
+const ganttWidth = computed(() => 220 + totalDays.value * dayWidth.value)
 
-const dayLabels = computed(() => {
-  const labels: string[] = []
+interface DayLabel { label: string; date: Date; today: boolean }
+
+const dayLabels = computed<DayLabel[]>(() => {
+  const labels: DayLabel[] = []
+  const now = new Date()
   for (let i = 0; i < totalDays.value; i++) {
     const d = new Date(minDate.value.getTime() + i * 86400000)
-    labels.push(`${d.getMonth() + 1}/${d.getDate()}`)
+    labels.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, date: d, today: d.toDateString() === now.toDateString() })
   }
   return labels
 })
 
+function isWeekend(d: Date) {
+  const day = d.getDay()
+  return day === 0 || day === 6
+}
+
 function barStyle(wp: any): Record<string, string> {
   const start = wp.startDate ? new Date(wp.startDate) : minDate.value
   const end = wp.dueDate ? new Date(wp.dueDate) : start
-  let left = Math.round((start.getTime() - minDate.value.getTime()) / 86400000) * dayWidth
-  let width = Math.max(dayWidth, Math.round((end.getTime() - start.getTime()) / 86400000) * dayWidth + dayWidth)
-  if (wp.typeId === 3) { // 里程碑
-    width = dayWidth / 2
-    left = Math.round((end.getTime() - minDate.value.getTime()) / 86400000) * dayWidth
+  let left = Math.round((start.getTime() - minDate.value.getTime()) / 86400000) * dayWidth.value
+  let width = Math.max(dayWidth.value, Math.round((end.getTime() - start.getTime()) / 86400000) * dayWidth.value + dayWidth.value)
+  if (wp.typeId === 3) {
+    width = dayWidth.value / 2
+    left = Math.round((end.getTime() - minDate.value.getTime()) / 86400000) * dayWidth.value
   }
   return { left: left + 'px', width: width + 'px' }
 }
+
+function progressWidth(wp: any) {
+  return Math.max(0, Math.min(100, wp.percentDone || 0))
+}
+
+const todayLeft = computed(() => {
+  const now = new Date()
+  const diff = Math.round((now.getTime() - minDate.value.getTime()) / 86400000)
+  if (diff < 0 || diff > totalDays.value) return -100
+  return diff * dayWidth.value
+})
+
+function zoomIn() { dayWidth.value = Math.min(40, dayWidth.value + 4) }
+function zoomOut() { dayWidth.value = Math.max(12, dayWidth.value - 4) }
 
 onMounted(async () => {
   workPackages.value = await workPackageApi.listWorkPackages({ projectId: props.projectId })
@@ -98,7 +142,6 @@ onMounted(async () => {
     const ends = dates.map((w) => (w.dueDate ? new Date(w.dueDate) : new Date(w.startDate)))
     minDate.value = new Date(Math.min(...starts.map((d) => d.getTime())))
     maxDate.value = new Date(Math.max(...ends.map((d) => d.getTime())))
-    // 前后留白
     minDate.value = new Date(minDate.value.getTime() - 3 * 86400000)
     maxDate.value = new Date(maxDate.value.getTime() + 5 * 86400000)
   }
@@ -107,23 +150,29 @@ onMounted(async () => {
 
 <style scoped>
 .gantt { overflow-x: auto; }
-.hint { color: #999; font-size: 13px; }
-.gantt-body { display: flex; margin-top: 10px; min-width: 700px; }
+.hint { color: var(--op-gray-3); font-size: 13px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.zoom-group { display: flex; align-items: center; gap: 8px; }
+.zoom-label { color: var(--op-gray-3); font-size: 12px; }
+.gantt-body { display: flex; margin-top: 10px; }
 .rows { width: 220px; flex-shrink: 0; }
-.row { height: 36px; display: flex; align-items: center; border-bottom: 1px solid #f0f0f0; }
+.row { height: 36px; display: flex; align-items: center; border-bottom: 1px solid var(--op-gray-6); }
 .subject { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 .timeline { position: relative; flex: 1; }
 .day-labels { display: flex; }
-.day-label { width: 24px; font-size: 10px; color: #999; text-align: center; }
+.day-label { font-size: 10px; color: var(--op-gray-3); text-align: center; border-bottom: 1px solid var(--op-border); line-height: 18px; }
+.day-label.weekend { background: var(--op-gray-6); color: var(--op-gray-4); }
+.day-label.today { background: #ffffe1; color: var(--op-main); font-weight: 700; }
 .day-grid { display: flex; position: absolute; top: 18px; }
-.grid-col { border-left: 1px solid #f0f0f0; height: 36px; }
+.grid-col { border-left: 1px solid var(--op-gray-6); height: 36px; }
+.grid-col.weekend { background: rgba(243, 243, 243, .6); }
 .bars-layer { position: absolute; top: 18px; left: 0; }
-.bar-row { height: 36px; position: relative; border-bottom: 1px solid #f0f0f0; }
+.bar-row { height: 36px; position: relative; border-bottom: 1px solid var(--op-gray-6); }
 .bar {
   position: absolute;
   top: 8px;
   height: 20px;
-  background: #409eff;
+  background: var(--op-main);
   border-radius: 4px;
   color: #fff;
   font-size: 11px;
@@ -133,5 +182,18 @@ onMounted(async () => {
   cursor: pointer;
   white-space: nowrap;
 }
+.bar:hover { background: var(--op-main-dark); }
+.bar-progress { position: absolute; left: 0; top: 0; height: 100%; background: var(--op-accent-dark); opacity: .85; }
+.bar-text { position: relative; z-index: 1; padding-left: 4px; }
 .bar.milestone { background: #e6a23c; width: 12px !important; }
+.bar.milestone .bar-progress { display: none; }
+.today-line {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  background: var(--op-danger);
+  height: calc(100% - 18px);
+  z-index: 5;
+  pointer-events: none;
+}
 </style>

@@ -26,10 +26,16 @@
               <template #default="{ row }"><span class="color-dot" :style="{ background: row.color }"></span></template>
             </el-table-column>
             <el-table-column label="终态" width="80">
-              <template #default="{ row }">{{ row.isClosed ? '是' : '否' }}</template>
+              <template #default="{ row }">
+                <el-tag v-if="row.isClosed" type="success" size="small">终态</el-tag>
+                <span v-else class="dim">-</span>
+              </template>
             </el-table-column>
             <el-table-column label="默认" width="80">
-              <template #default="{ row }">{{ row.isDefault ? '是' : '' }}</template>
+              <template #default="{ row }">
+                <el-tag v-if="row.isDefault" type="warning" size="small">默认</el-tag>
+                <span v-else class="dim">-</span>
+              </template>
             </el-table-column>
             <el-table-column label="操作" width="120">
               <template #default="{ row }">
@@ -44,8 +50,24 @@
         </div>
 
         <div class="section">
-          <h3>状态流转规则</h3>
+          <h3>状态流转图</h3>
           <p class="hint">配置"从状态 A 可流转到状态 B"（可配置工作流，后端将据此校验）</p>
+          <div class="flow-graph">
+            <div v-for="s in statuses" :key="s.id" class="flow-node" :class="{ closed: s.isClosed }">
+              <span class="dot" :style="{ background: s.color }"></span>
+              <span class="fname">{{ s.name }}</span>
+              <div class="flow-arrows">
+                <template v-for="t in transitionsFrom(s.id)" :key="t.id">
+                  <el-tag size="small" effect="plain" class="flow-arrow">→ {{ toName(t.toStatusId) }}</el-tag>
+                </template>
+                <span v-if="transitionsFrom(s.id).length === 0" class="dim">无流转</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>流转规则明细</h3>
           <el-table :data="transitionRows" border size="small">
             <el-table-column prop="fromName" label="从状态" width="120" />
             <el-table-column prop="toName" label="到状态" />
@@ -71,9 +93,15 @@
       <el-tab-pane label="类型" name="types">
         <el-table :data="types" border size="small">
           <el-table-column prop="name" label="类型" />
-          <el-table-column prop="kind" label="Kind" width="100" />
+          <el-table-column prop="kind" label="Kind" width="100">
+            <template #default="{ row }">
+              <el-tag size="small" effect="plain">{{ row.kind }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="里程碑" width="90">
-            <template #default="{ row }">{{ row.isMilestone ? '是' : '' }}</template>
+            <template #default="{ row }">
+              <el-tag v-if="row.isMilestone" type="warning" size="small">里程碑</el-tag>
+            </template>
           </el-table-column>
         </el-table>
         <div class="add-row">
@@ -85,15 +113,19 @@
       <el-tab-pane label="自定义字段" name="custom">
         <el-table :data="customFields" border size="small">
           <el-table-column prop="name" label="字段名" />
-          <el-table-column prop="fieldType" label="类型" width="120" />
-          <el-table-column label="选项" >
+          <el-table-column label="类型" width="120">
+            <template #default="{ row }">
+              <el-tag size="small" effect="plain">{{ fieldTypeName(row.fieldType) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="选项">
             <template #default="{ row }">{{ row.possibleValues?.join(', ') || '-' }}</template>
           </el-table-column>
         </el-table>
         <div class="add-row">
           <el-input v-model="newField" placeholder="字段名" size="small" style="width: 160px" />
           <el-select v-model="newFieldType" size="small" style="width: 120px">
-            <el-option v-for="t in ['text','number','date','select','bool']" :key="t" :label="t" :value="t" />
+            <el-option v-for="t in ['text', 'number', 'date', 'select', 'bool']" :key="t" :label="fieldTypeName(t)" :value="t" />
           </el-select>
           <el-button size="small" type="primary" @click="addField">添加字段</el-button>
         </div>
@@ -103,15 +135,23 @@
         <div class="misc-grid">
           <div class="misc-col">
             <h3>优先级</h3>
-            <div v-for="p in priorities" :key="p.id" class="misc-item">{{ p.name }}</div>
+            <div v-for="p in priorities" :key="p.id" class="misc-item">
+              <span class="pdot" :style="{ background: priorityColor(p.id) }"></span>
+              {{ p.name }}
+            </div>
           </div>
           <div class="misc-col">
             <h3>版本</h3>
-            <div v-for="v in versions" :key="v.id" class="misc-item">{{ v.name }}</div>
+            <div v-for="v in versions" :key="v.id" class="misc-item">
+              <span class="vname2">{{ v.name }}</span>
+              <span class="dim">{{ v.startDate?.slice(0, 10) }} ~ {{ v.dueDate?.slice(0, 10) }}</span>
+            </div>
           </div>
           <div class="misc-col">
             <h3>类别</h3>
-            <div v-for="c in categories" :key="c.id" class="misc-item">{{ c.name }}</div>
+            <div v-for="c in categories" :key="c.id" class="misc-item">
+              <el-tag size="small" effect="plain">{{ c.name }}</el-tag>
+            </div>
           </div>
         </div>
       </el-tab-pane>
@@ -143,10 +183,18 @@ const newFieldType = ref('text')
 const fromId = ref<number>()
 const toId = ref<number>()
 
+const fieldTypeName = (t: string) => ({ text: '文本', number: '数字', date: '日期', select: '下拉', bool: '布尔' }[t] || t)
+const priorityColor = (id: number) => {
+  const map: Record<number, string> = { 1: '#a8b0b8', 2: '#2e7d32', 3: '#ef9e56', 4: '#d01100' }
+  return map[id] ?? '#a8b0b8'
+}
+
 const statusName = (id: number) => statuses.value.find((s) => s.id === id)?.name ?? ''
+const toName = (id: number) => statusName(id)
 const transitionRows = computed(() =>
   transitions.value.map((t) => ({ ...t, fromName: statusName(t.fromStatusId), toName: statusName(t.toStatusId) }))
 )
+const transitionsFrom = (fromId: number) => transitions.value.filter((t) => t.fromStatusId === fromId)
 
 async function load() {
   const [sts, ts, cfs, prs, vers, cats, trs] = await Promise.all([
@@ -204,10 +252,20 @@ onMounted(load)
 <style scoped>
 .settings-tabs { margin-top: 12px; }
 .section { margin-bottom: 24px; }
-.hint { color: #999; font-size: 12px; }
+.hint { color: var(--op-gray-3); font-size: 12px; }
 .add-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.dim { color: var(--op-gray-3); }
+.flow-graph { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.flow-node { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--op-border); border-radius: 6px; background: #fff; }
+.flow-node.closed { background: var(--op-gray-6); }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.fname { font-weight: 600; min-width: 80px; }
+.flow-arrows { display: flex; gap: 4px; flex-wrap: wrap; }
+.flow-arrow { font-size: 12px; }
 .misc-grid { display: flex; gap: 40px; }
 .misc-col h3 { margin: 0 0 8px; }
-.misc-item { padding: 4px 0; }
+.misc-item { padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+.pdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.vname2 { font-weight: 500; margin-right: 8px; }
 </style>

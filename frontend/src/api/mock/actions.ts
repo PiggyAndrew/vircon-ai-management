@@ -115,6 +115,7 @@ export async function createWorkPackage(input: CreateWorkPackageInput, currentUs
     categoryId: input.categoryId,
     customValues: [],
     watchers: [],
+    journals: [{ userId: currentUserId, userDisplayName: memberName(currentUserId), action: 'create', createdAt: now() }],
     createdAt: now(),
     updatedAt: now()
   }
