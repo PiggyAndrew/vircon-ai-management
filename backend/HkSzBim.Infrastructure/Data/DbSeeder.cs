@@ -99,66 +99,63 @@ public static class DbSeeder
             }));
         }
 
-        // 内置项目角色（对齐前端 admin.ts）
-        if (!db.ProjectRoles.Any())
+        // 内置项目角色（对齐 OpenProject common.yml：admin/member/reader；幂等 upsert，权限变更会自动生效）
+        var builtinRoles = new (string Name, string Desc, string Kind, List<string> Perms)[]
         {
-            db.ProjectRoles.AddRange(
-                new Role
+            ("项目管理员", "项目内全权管理", "admin", ProjectPermissions.All.ToList()),
+            ("项目成员",
+                "执行与协作（可记工时/评论，可被指派为负责人，不可改任务属性或分配负责人）",
+                "member",
+                new List<string>
                 {
-                    Id = 1,
-                    Name = "项目管理员",
-                    Description = "项目内全权管理",
-                    IsBuiltin = true,
-                    BuiltinKind = "admin",
-                    PermissionKeys = ProjectPermissions.All.ToList()
-                },
-                new Role
+                    ProjectPermissions.ViewProject, ProjectPermissions.ViewMembers,
+                    ProjectPermissions.ViewWorkPackages,
+                    ProjectPermissions.WorkPackageAssigned,
+                    ProjectPermissions.AddWorkPackageComments, ProjectPermissions.EditOwnWorkPackageComments,
+                    ProjectPermissions.AddWorkPackageAttachments,
+                    ProjectPermissions.LogTime, ProjectPermissions.ViewTimeEntries,
+                    ProjectPermissions.ViewWikiPages, ProjectPermissions.EditWikiPages,
+                    ProjectPermissions.ViewDocuments
+                }),
+            ("只读", "仅查看", "reader",
+                new List<string>
                 {
-                    Id = 2,
-                    Name = "项目成员",
-                    Description = "执行与协作（可记工时/评论/推进自己的任务，不可改任务属性或分配负责人）",
-                    IsBuiltin = true,
-                    BuiltinKind = "member",
-                    PermissionKeys = new List<string>
-                    {
-                        ProjectPermissions.ViewProject, ProjectPermissions.ViewMembers,
-                        ProjectPermissions.ViewWorkPackages,
-                        ProjectPermissions.WorkPackageAssigned,
-                        ProjectPermissions.AddWorkPackageComments, ProjectPermissions.EditOwnWorkPackageComments,
-                        ProjectPermissions.AddWorkPackageAttachments,
-                        ProjectPermissions.LogTime, ProjectPermissions.ViewTimeEntries,
-                        ProjectPermissions.ViewWikiPages, ProjectPermissions.EditWikiPages,
-                        ProjectPermissions.ViewDocuments
-                    }
-                },
-                new Role
-                {
-                    Id = 3,
-                    Name = "只读",
-                    Description = "仅查看",
-                    IsBuiltin = true,
-                    BuiltinKind = "reader",
-                    PermissionKeys = new List<string>
-                    {
-                        ProjectPermissions.ViewProject, ProjectPermissions.ViewMembers,
-                        ProjectPermissions.ViewWorkPackages, ProjectPermissions.ViewTimeEntries,
-                        ProjectPermissions.ViewWikiPages, ProjectPermissions.ViewDocuments
-                    }
-                });
+                    ProjectPermissions.ViewProject, ProjectPermissions.ViewMembers,
+                    ProjectPermissions.ViewWorkPackages, ProjectPermissions.ViewTimeEntries,
+                    ProjectPermissions.ViewWikiPages, ProjectPermissions.ViewDocuments
+                })
+        };
+        foreach (var (name, desc, kind, perms) in builtinRoles)
+        {
+            var role = db.ProjectRoles.FirstOrDefault(r => r.BuiltinKind == kind);
+            if (role is null)
+            {
+                db.ProjectRoles.Add(new Role { Name = name, Description = desc, IsBuiltin = true, BuiltinKind = kind, PermissionKeys = perms });
+            }
+            else
+            {
+                role.Name = name;
+                role.Description = desc;
+                role.PermissionKeys = perms;
+            }
         }
 
-        // 内置全局角色 + 用户绑定（对齐前端 admin.ts：admin 是公司管理员）
-        if (!db.GlobalRoles.Any())
+        // 内置全局角色（幂等 upsert）
+        var globalRole = db.GlobalRoles.FirstOrDefault(g => g.BuiltinKind == "company_admin");
+        if (globalRole is null)
         {
             db.GlobalRoles.Add(new GlobalRole
             {
-                Id = 1,
                 Name = "公司管理员",
                 Description = "系统级管理员，持有全局管理权限",
                 IsBuiltin = true,
                 BuiltinKind = "company_admin",
                 PermissionKeys = GlobalPermissions.All.ToList()
             });
+        }
+        else
+        {
+            globalRole.PermissionKeys = GlobalPermissions.All.ToList();
         }
 
         if (!db.UserGlobalRoles.Any())
