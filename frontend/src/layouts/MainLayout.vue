@@ -60,7 +60,7 @@
     <div class="op-body">
       <aside v-if="isInProject" class="op-project-menu">
         <div class="menu-label">项目</div>
-        <router-link v-for="m in projectMenus" :key="m.name" :to="`/projects/${currentProjectId}/${m.name}`" class="pitem" :class="{ active: isProjectMenuActive(m.name) }">
+        <router-link v-for="m in visibleProjectMenus" :key="m.name" :to="`/projects/${currentProjectId}/${m.name}`" class="pitem" :class="{ active: isProjectMenuActive(m.name) }">
           <el-icon><component :is="m.icon" /></el-icon>
           <span>{{ m.label }}</span>
         </router-link>
@@ -104,8 +104,10 @@ const projectMenus = [
   { name: 'roadmap', label: '路线图', icon: 'MapLocation' },
   { name: 'time', label: '时间追踪', icon: 'Clock' },
   { name: 'wiki', label: 'Wiki', icon: 'Document' },
-  { name: 'members', label: '成员', icon: 'UserFilled' }
+  { name: 'members', label: '成员', icon: 'UserFilled' },
+  { name: 'settings', label: '项目设置', icon: 'Setting', roles: ['CompanyAdmin', 'HkManager'] }
 ]
+const visibleProjectMenus = computed(() => projectMenus.filter((m) => !m.roles || m.roles.includes(store.role)))
 
 const currentProjectId = computed(() => Number(route.params.id) || null)
 const isInProject = computed(() => route.params.id !== undefined)

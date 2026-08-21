@@ -25,7 +25,8 @@ const projectChildren = [
   { path: 'roadmap', name: 'project-roadmap', component: () => import('../views/projects/tabs/RoadmapView.vue'), meta: { title: '路线图', roles: projectRoles } },
   { path: 'time', name: 'project-time', component: () => import('../views/projects/tabs/TimeView.vue'), meta: { title: '时间追踪', roles: projectRoles } },
   { path: 'wiki', name: 'project-wiki', component: () => import('../views/projects/tabs/WikiView.vue'), meta: { title: 'Wiki', roles: projectRoles } },
-  { path: 'members', name: 'project-members', component: () => import('../views/projects/tabs/MembersView.vue'), meta: { title: '成员', roles: projectRoles } }
+  { path: 'members', name: 'project-members', component: () => import('../views/projects/tabs/MembersView.vue'), meta: { title: '成员', roles: projectRoles } },
+  { path: 'settings', name: 'project-settings', component: () => import('../views/projects/tabs/ProjectSettingsView.vue'), meta: { title: '项目设置', roles: ['CompanyAdmin', 'HkManager'] } }
 ]
 
 const routes = [

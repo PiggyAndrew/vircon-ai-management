@@ -1,0 +1,152 @@
+<template>
+  <div class="project-settings" v-loading="loading">
+    <el-tabs v-model="tab">
+      <!-- 基本信息（对齐 OpenProject Project settings → General） -->
+      <el-tab-pane label="基本信息" name="general">
+        <div class="section">
+          <h3>项目信息</h3>
+          <el-form :model="form" label-width="110px" class="setting-form">
+            <el-form-item label="项目名称" required>
+              <el-input v-model="form.name" />
+            </el-form-item>
+            <el-form-item label="项目标识">
+              <el-input v-model="form.identifier" disabled />
+            </el-form-item>
+            <el-form-item label="甲方">
+              <el-input v-model="form.clientName" />
+            </el-form-item>
+            <el-form-item label="项目状态">
+              <el-select v-model="form.statusId" style="width: 100%">
+                <el-option v-for="s in statuses" :key="s.id" :label="s.name" :value="s.id" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="开始日期">
+              <el-date-picker v-model="form.startDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="截止日期">
+              <el-date-picker v-model="form.dueDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="描述">
+              <el-input v-model="form.description" type="textarea" :rows="3" />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="saveGeneral">保存</el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+      </el-tab-pane>
+
+      <!-- 版本（对齐 OpenProject Project settings → Versions） -->
+      <el-tab-pane label="版本" name="versions">
+        <div class="section">
+          <h3>版本 / 里程碑</h3>
+          <el-table :data="versions" border size="small">
+            <el-table-column prop="name" label="版本名称" min-width="140" />
+            <el-table-column prop="startDate" label="开始" width="120" />
+            <el-table-column prop="dueDate" label="截止" width="120" />
+          </el-table>
+          <div class="add-row">
+            <el-input v-model="newVersion.name" placeholder="版本名称" size="small" style="width: 160px" />
+            <el-date-picker v-model="newVersion.dueDate" type="date" value-format="YYYY-MM-DD" size="small" style="width: 140px" placeholder="截止日期" />
+            <el-button size="small" type="primary" @click="addVersion">添加版本</el-button>
+          </div>
+        </div>
+      </el-tab-pane>
+
+      <!-- 类别（对齐 OpenProject Project settings → Work packages → Categories） -->
+      <el-tab-pane label="类别" name="categories">
+        <div class="section">
+          <h3>工作包类别</h3>
+          <el-table :data="categories" border size="small">
+            <el-table-column prop="name" label="类别名称" />
+          </el-table>
+          <div class="add-row">
+            <el-input v-model="newCategory" placeholder="类别名称" size="small" style="width: 160px" />
+            <el-button size="small" type="primary" @click="addCategory">添加类别</el-button>
+          </div>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { projectApi, settingsApi } from '../../../api'
+
+const props = defineProps<{ projectId: number }>()
+
+const tab = ref('general')
+const loading = ref(false)
+const form = ref<any>({})
+const statuses = ref<any[]>([])
+const versions = ref<any[]>([])
+const categories = ref<any[]>([])
+const newVersion = ref<any>({ name: '', dueDate: undefined })
+const newCategory = ref('')
+
+async function load() {
+  loading.value = true
+  const [p, sts, vers, cats] = await Promise.all([
+    projectApi.getProject(props.projectId),
+    settingsApi.listProjectStatuses(),
+    settingsApi.listVersions(props.projectId),
+    settingsApi.listCategories(props.projectId)
+  ])
+  form.value = { ...p, startDate: p.startDate?.slice(0, 10) || undefined, dueDate: p.dueDate?.slice(0, 10) || undefined }
+  statuses.value = sts
+  versions.value = vers
+  categories.value = cats
+  loading.value = false
+}
+
+async function saveGeneral() {
+  try {
+    await projectApi.updateProject(props.projectId, {
+      name: form.value.name,
+      clientName: form.value.clientName,
+      statusId: form.value.statusId,
+      startDate: form.value.startDate || null,
+      dueDate: form.value.dueDate || null,
+      description: form.value.description
+    })
+    ElMessage.success('项目信息已保存')
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
+}
+
+async function addVersion() {
+  if (!newVersion.value.name.trim()) return ElMessage.warning('请输入版本名称')
+  try {
+    await settingsApi.addVersion({ projectId: props.projectId, name: newVersion.value.name, dueDate: newVersion.value.dueDate })
+    newVersion.value = { name: '', dueDate: undefined }
+    ElMessage.success('版本已添加')
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
+}
+
+async function addCategory() {
+  if (!newCategory.value.trim()) return ElMessage.warning('请输入类别名称')
+  try {
+    await settingsApi.addCategory({ projectId: props.projectId, name: newCategory.value })
+    newCategory.value = ''
+    ElMessage.success('类别已添加')
+    await load()
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
+}
+
+onMounted(load)
+</script>
+
+<style scoped>
+.section h3 { margin: 0 0 12px; }
+.setting-form { max-width: 520px; }
+.add-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+</style>
