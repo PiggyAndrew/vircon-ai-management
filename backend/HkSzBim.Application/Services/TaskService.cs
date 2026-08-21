@@ -155,7 +155,7 @@ public class TaskService : ITaskService
             IsOverdue = task.IsOverdue,
             Project = project is null
                 ? null
-                : new ProjectBriefDto { ProjectId = project.Id, Code = project.Code, Name = project.Name }
+                : new ProjectBriefDto { ProjectId = project.Id, Code = project.Identifier, Name = project.Name }
         };
     }
 }

@@ -25,7 +25,7 @@ public class TaskServiceTests
     public async Task CreateAsync_齐备度不足95_抛409业务异常()
     {
         var (tasks, projects, readiness, assignee) = Mocks();
-        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Code = "DEMO-001" });
+        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Identifier = "DEMO-001" });
         readiness.GetReadinessAsync(1, default)
             .Returns(new ProjectReadinessDto { Readiness = 60, GatePassed = false });
 
@@ -42,7 +42,7 @@ public class TaskServiceTests
     public async Task CreateAsync_齐备度通过_创建任务并记录当时值()
     {
         var (tasks, projects, readiness, assignee) = Mocks();
-        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Code = "DEMO-001", Name = "示例项目" });
+        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Identifier = "DEMO-001", Name = "示例项目" });
         readiness.GetReadinessAsync(1, default)
             .Returns(new ProjectReadinessDto { Readiness = 100, GatePassed = true });
 
@@ -108,7 +108,7 @@ public class TaskServiceTests
         var (tasks, projects, readiness, assignee) = Mocks();
         var szId = Guid.NewGuid();
         tasks.GetByIdAsync(1, default).Returns(new TaskItem { Id = 1, ProjectId = 1, Title = "任务" });
-        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Code = "DEMO-001" });
+        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Identifier = "DEMO-001" });
         assignee.FindAsync(szId, default)
             .Returns(new AssigneeInfo { UserId = szId, DisplayName = "深圳建模", Role = Roles.SzMember });
 
@@ -139,7 +139,7 @@ public class TaskServiceTests
         var (tasks, projects, readiness, assignee) = Mocks();
         var task = new TaskItem { Id = 1, ProjectId = 1, Title = "任务", TaskStatus = TaskState.Todo };
         tasks.GetByIdAsync(1, default).Returns(task);
-        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Code = "DEMO-001" });
+        projects.GetByIdAsync(1, default).Returns(new Project { Id = 1, Identifier = "DEMO-001" });
 
         var service = new TaskService(tasks, projects, readiness, assignee);
 

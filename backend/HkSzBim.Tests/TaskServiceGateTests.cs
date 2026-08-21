@@ -17,7 +17,7 @@ public class TaskServiceGateTests
         var tasks = Substitute.For<ITaskRepository>();
         var projects = Substitute.For<IProjectRepository>();
         projects.GetByIdAsync(1, Arg.Any<CancellationToken>())
-            .Returns(new Project { Id = 1, Code = "P1", Name = "项目1" });
+            .Returns(new Project { Id = 1, Identifier = "P1", Name = "项目1" });
         var readiness = Substitute.For<IReadinessService>();
         readiness.GetReadinessAsync(1, Arg.Any<CancellationToken>())
             .Returns(new ProjectReadinessDto { ProjectId = 1, Readiness = 60, GatePassed = false });
@@ -42,7 +42,7 @@ public class TaskServiceGateTests
         var tasks = Substitute.For<ITaskRepository>();
         var projects = Substitute.For<IProjectRepository>();
         projects.GetByIdAsync(1, Arg.Any<CancellationToken>())
-            .Returns(new Project { Id = 1, Code = "P1", Name = "项目1" });
+            .Returns(new Project { Id = 1, Identifier = "P1", Name = "项目1" });
         var readiness = Substitute.For<IReadinessService>();
         readiness.GetReadinessAsync(1, Arg.Any<CancellationToken>())
             .Returns(new ProjectReadinessDto { ProjectId = 1, Readiness = 100, GatePassed = true });

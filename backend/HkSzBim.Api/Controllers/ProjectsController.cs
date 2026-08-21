@@ -18,11 +18,11 @@ public class ProjectsController : ApiControllerBase
 
     public ProjectsController(IProjectService projects) => _projects = projects;
 
-    /// <summary>项目列表。status 按项目状态筛；teamId 筛"该团队成员有承接任务"的项目。</summary>
+    /// <summary>项目列表。statusId 按项目状态筛；teamId 筛"该团队成员有承接任务"的项目。</summary>
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] ProjectStatus? status, [FromQuery] int? teamId)
+    public async Task<IActionResult> List([FromQuery] int? statusId, [FromQuery] int? teamId)
     {
-        var query = new ProjectListQuery { Status = status, TeamId = teamId };
+        var query = new ProjectListQuery { StatusId = statusId, TeamId = teamId };
         var result = await _projects.ListAsync(query);
         return Ok(result);
     }

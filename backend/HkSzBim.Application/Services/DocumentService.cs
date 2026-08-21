@@ -37,7 +37,7 @@ public class DocumentService : IDocumentService
             throw new BusinessException(404, "项目不存在");
 
         var docType = DocTypeClassifier.Classify(command.FileName, command.DocType);
-        var storageKey = DocumentFileName.BuildStorageKey(project.Code, docType.ToString(), command.FileName);
+        var storageKey = DocumentFileName.BuildStorageKey(project.Identifier, docType.ToString(), command.FileName);
 
         await _storage.UploadAsync(storageKey, command.Content, command.ContentType, command.Size, ct);
 

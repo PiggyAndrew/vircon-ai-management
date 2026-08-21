@@ -37,7 +37,7 @@ public class OrderSyncServiceTests : IDisposable
     [Fact]
     public async Task SyncAsync_同一订单两次同步_不产生重复行()
     {
-        _db.Projects.Add(new Project { Code = "DEMO-001", Name = "示例项目", ClientName = "甲方" });
+        _db.Projects.Add(new Project { Identifier = "DEMO-001", Name = "示例项目", ClientName = "甲方" });
         await _db.SaveChangesAsync();
 
         var lark = new FakeLark();
@@ -66,7 +66,7 @@ public class OrderSyncServiceTests : IDisposable
     [Fact]
     public async Task SyncAsync_同一订单多期次_按订单加期次各自一行()
     {
-        _db.Projects.Add(new Project { Code = "DEMO-001", Name = "示例项目", ClientName = "甲方" });
+        _db.Projects.Add(new Project { Identifier = "DEMO-001", Name = "示例项目", ClientName = "甲方" });
         await _db.SaveChangesAsync();
 
         var lark = new FakeLark();

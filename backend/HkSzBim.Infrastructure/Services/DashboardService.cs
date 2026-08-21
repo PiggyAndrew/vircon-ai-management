@@ -23,7 +23,7 @@ public class DashboardService : IDashboardService
         var weekStart = now.Date.AddDays(-6);
 
         var tasks = await _db.Tasks.AsNoTracking().ToListAsync(ct);
-        var projects = await _db.Projects.AsNoTracking().OrderBy(p => p.Code).ToListAsync(ct);
+        var projects = await _db.Projects.AsNoTracking().OrderBy(p => p.Identifier).ToListAsync(ct);
         var teams = await _db.Teams.AsNoTracking().OrderBy(t => t.Id).ToListAsync(ct);
         var userTeam = await _db.Users.AsNoTracking()
             .Where(u => u.TeamId.HasValue)
@@ -47,10 +47,10 @@ public class DashboardService : IDashboardService
             Projects = projects.Select(p => new ProjectBriefDto
             {
                 ProjectId = p.Id,
-                Code = p.Code,
+                Code = p.Identifier,
                 Name = p.Name,
                 ClientName = p.ClientName,
-                Status = p.Status.ToString()
+                Status = p.StatusId?.ToString() ?? string.Empty
             }).ToList(),
             Rows = teams
                 .Where(t => visibleTeamIds.Contains(t.Id))

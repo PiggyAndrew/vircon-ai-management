@@ -1,7 +1,6 @@
 using HkSzBim.Application.DTOs;
 using HkSzBim.Application.Interfaces;
 using HkSzBim.Domain.Entities;
-using HkSzBim.Domain.Enums;
 using HkSzBim.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,15 +15,22 @@ public class ProjectRepository : IProjectRepository
     public async Task<Project?> GetByIdAsync(int id, CancellationToken ct = default) =>
         await _db.Projects.FirstOrDefaultAsync(p => p.Id == id, ct);
 
-    public async Task<Project?> GetByCodeAsync(string code, CancellationToken ct = default) =>
-        await _db.Projects.FirstOrDefaultAsync(p => p.Code == code, ct);
+    public async Task<Project?> GetByIdentifierAsync(string identifier, CancellationToken ct = default) =>
+        await _db.Projects.FirstOrDefaultAsync(p => p.Identifier == identifier, ct);
 
     public async Task<IReadOnlyList<Project>> QueryAsync(ProjectListQuery query, CancellationToken ct = default)
     {
         var q = _db.Projects.AsQueryable();
 
-        if (query.Status.HasValue)
-            q = q.Where(p => p.Status == query.Status.Value);
+        if (query.StatusId.HasValue)
+            q = q.Where(p => p.StatusId == query.StatusId.Value);
+        if (query.IsTemplate.HasValue)
+            q = q.Where(p => p.IsTemplate == query.IsTemplate.Value);
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var keyword = query.Search.Trim();
+            q = q.Where(p => p.Name.Contains(keyword) || p.Identifier.Contains(keyword));
+        }
         if (query.TeamId.HasValue)
         {
             // teamId 语义：该团队成员（任务执行人 AppUser.TeamId）在该项目下有承接任务
@@ -51,7 +57,7 @@ public class ProjectRepository : IProjectRepository
             {
                 ProjectId = g.Key,
                 Total = g.Count(),
-                Open = g.Count(t => t.TaskStatus != TaskState.Done)
+                Open = g.Count(t => t.TaskStatus != HkSzBim.Domain.Enums.TaskState.Done)
             })
             .ToListAsync(ct);
 
@@ -71,4 +77,59 @@ public class ProjectRepository : IProjectRepository
         _db.Projects.Update(project);
         await _db.SaveChangesAsync(ct);
     }
+
+    public async Task DeleteAsync(Project project, CancellationToken ct = default)
+    {
+        _db.Projects.Remove(project);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    // ---------- 成员 ----------
+
+    public async Task<IReadOnlyList<ProjectMember>> GetMembersAsync(int projectId, CancellationToken ct = default) =>
+        await _db.ProjectMembers.AsNoTracking()
+            .Where(m => m.ProjectId == projectId)
+            .OrderBy(m => m.UserId)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ProjectMember>> GetAllMembersAsync(CancellationToken ct = default) =>
+        await _db.ProjectMembers.AsNoTracking().ToListAsync(ct);
+
+    public async Task<ProjectMember?> GetMemberAsync(int projectId, Guid userId, CancellationToken ct = default) =>
+        await _db.ProjectMembers.FirstOrDefaultAsync(m => m.ProjectId == projectId && m.UserId == userId, ct);
+
+    public async Task AddMemberAsync(ProjectMember member, CancellationToken ct = default)
+    {
+        _db.ProjectMembers.Add(member);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task RemoveMemberAsync(ProjectMember member, CancellationToken ct = default)
+    {
+        _db.ProjectMembers.Remove(member);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Role>> GetProjectRolesAsync(CancellationToken ct = default) =>
+        await _db.ProjectRoles.AsNoTracking().OrderBy(r => r.Id).ToListAsync(ct);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetDisplayNamesAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
+    {
+        if (userIds.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        return await _db.Users.AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id,
+                u => string.IsNullOrEmpty(u.DisplayName) ? u.UserName ?? string.Empty : u.DisplayName, ct);
+    }
+
+    // ---------- 项目状态 / 生命周期 ----------
+
+    public async Task<IReadOnlyList<ProjectStatusDef>> GetProjectStatusDefsAsync(CancellationToken ct = default) =>
+        await _db.ProjectStatusDefs.AsNoTracking().OrderBy(s => s.Id).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ProjectLifecyclePhase>> GetLifecyclePhasesAsync(CancellationToken ct = default) =>
+        await _db.ProjectLifecyclePhases.AsNoTracking().OrderBy(l => l.Id).ToListAsync(ct);
 }

@@ -33,14 +33,24 @@ public static class DbSeeder
                 new Team { Id = 2, Name = "SZ-01", Kind = TeamKind.Sz, PairTeamId = 1 });
         }
 
+        if (!db.ProjectStatusDefs.Any())
+        {
+            db.ProjectStatusDefs.AddRange(
+                new ProjectStatusDef { Id = 1, Name = "准备", Color = "#909399" },
+                new ProjectStatusDef { Id = 2, Name = "进行中", Color = "#409eff" },
+                new ProjectStatusDef { Id = 3, Name = "已暂停", Color = "#e6a23c" },
+                new ProjectStatusDef { Id = 4, Name = "已完成", Color = "#67c23a" },
+                new ProjectStatusDef { Id = 5, Name = "已关闭", Color = "#909399" });
+        }
+
         if (!db.Projects.Any())
         {
             db.Projects.Add(new Project
             {
-                Code = "DEMO-001",
+                Identifier = "DEMO-001",
                 Name = "示例项目",
                 ClientName = "示例甲方",
-                Status = ProjectStatus.准备
+                StatusId = 1
             });
         }
 

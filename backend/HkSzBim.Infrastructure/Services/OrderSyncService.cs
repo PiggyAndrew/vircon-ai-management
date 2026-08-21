@@ -28,7 +28,7 @@ public class OrderSyncService : IOrderSyncService
         {
             var orders = await _lark.FetchOrdersAsync(ct);
             var projectSet = new HashSet<string>(
-                await _db.Projects.Select(p => p.Code).ToListAsync(ct),
+                await _db.Projects.Select(p => p.Identifier).ToListAsync(ct),
                 StringComparer.Ordinal);
 
             foreach (var order in orders)

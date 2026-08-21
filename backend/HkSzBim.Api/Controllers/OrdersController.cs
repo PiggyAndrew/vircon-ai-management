@@ -33,9 +33,9 @@ public class OrdersController : ControllerBase
 
         var projectCodes = items.Select(o => o.ProjectCode).Distinct().ToList();
         var projectNames = await _db.Projects
-            .Where(p => projectCodes.Contains(p.Code))
-            .Select(p => new { p.Code, p.Name })
-            .ToDictionaryAsync(p => p.Code, p => p.Name, ct);
+            .Where(p => projectCodes.Contains(p.Identifier))
+            .Select(p => new { p.Identifier, p.Name })
+            .ToDictionaryAsync(p => p.Identifier, p => p.Name, ct);
 
         var dto = items.Select(o => new OrderDto
         {

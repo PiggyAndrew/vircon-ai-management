@@ -44,7 +44,7 @@ public class OverdueScanJob
 
         var projectCodes = await _db.Projects.AsNoTracking()
             .Where(p => overdueProjectIds.Contains(p.Id))
-            .Select(p => p.Code)
+            .Select(p => p.Identifier)
             .ToListAsync(ct);
 
         await _notifier.NotifyDashboardUpdatedAsync(new DashboardUpdatePayload

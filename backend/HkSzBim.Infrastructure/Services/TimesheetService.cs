@@ -68,7 +68,7 @@ public class TimesheetService : ITimesheetService
 
         var projects = await _db.Projects
             .Where(p => projectIds.Contains(p.Id))
-            .Select(p => new { p.Id, p.Code, p.Name })
+            .Select(p => new { p.Id, p.Identifier, p.Name })
             .ToDictionaryAsync(p => p.Id, ct);
 
         return list.Select(t => new TimesheetDto
@@ -77,7 +77,7 @@ public class TimesheetService : ITimesheetService
             UserId = t.UserId,
             UserDisplayName = users.TryGetValue(t.UserId, out var name) ? name : string.Empty,
             ProjectId = t.ProjectId,
-            ProjectCode = projects.TryGetValue(t.ProjectId, out var p) ? p.Code : string.Empty,
+            ProjectCode = projects.TryGetValue(t.ProjectId, out var p) ? p.Identifier : string.Empty,
             ProjectName = projects.TryGetValue(t.ProjectId, out var pn) ? pn.Name : string.Empty,
             TaskId = t.TaskId,
             WorkDate = t.WorkDate,
