@@ -1,73 +1,67 @@
 <template>
   <div class="op-app">
-    <!-- 顶栏：对齐 OpenProject op-topbar 结构 -->
+    <!-- 顶栏：严格复刻 OpenProject op-topbar -->
     <header class="op-topbar">
-      <!-- left：模块菜单 + Logo -->
-      <ul class="op-app-menu op-app-menu--left">
-        <li class="op-app-menu--item">
-          <button class="op-app-menu--item-action" @click="router.push('/projects')" title="首页">
-            <span class="op-logo--icon">港深</span>
-          </button>
-        </li>
-        <li class="op-app-menu--item">
-          <router-link to="/projects" class="op-app-menu--item-action" :class="{ 'selected': isGlobalActive('projects') }">
-            <el-icon><Folder /></el-icon>
-            <span>项目</span>
-          </router-link>
-        </li>
-        <li v-if="store.role === 'CompanyAdmin'" class="op-app-menu--item">
-          <router-link to="/settings" class="op-app-menu--item-action" :class="{ 'selected': isGlobalActive('settings') }">
-            <el-icon><Setting /></el-icon>
-            <span>管理</span>
-          </router-link>
-        </li>
-      </ul>
-
-      <!-- center：全局搜索（对齐 OpenProject .op-app-search） -->
-      <div class="op-app-search">
-        <el-input
-          v-model="searchText"
-          placeholder="搜索工作包…"
-          clearable
-          size="small"
-          class="op-app-search--input"
-          @keyup.enter="onSearch"
-        >
-          <template #prefix><el-icon><Search /></el-icon></template>
-        </el-input>
+      <!-- 左侧：华夫格（模块菜单） -->
+      <div class="op-topbar--left">
+        <button class="op-app-menu--item-action op-app-menu--waffle" title="模块菜单">
+          <el-icon :size="18"><Grid /></el-icon>
+        </button>
       </div>
 
-      <!-- right：快速添加 + 通知 + 帮助 + 用户（对齐 OpenProject） -->
-      <ul class="op-app-menu op-app-menu--right">
-        <li class="op-app-menu--item">
-          <button class="op-app-menu--item-action" title="快速添加">
-            <el-icon><Plus /></el-icon>
-          </button>
-        </li>
-        <li class="op-app-menu--item">
-          <button class="op-app-menu--item-action" title="通知">
-            <el-icon><Bell /></el-icon>
-          </button>
-        </li>
-        <li class="op-app-menu--item">
-          <button class="op-app-menu--item-action" title="帮助">
-            <el-icon><QuestionFilled /></el-icon>
-          </button>
-        </li>
-        <li class="op-app-menu--item">
-          <el-dropdown trigger="click" @command="onUserCommand">
-            <button class="op-app-menu--item-action op-app-header--user-menu-button">
-              <el-avatar :size="28" class="op-top-menu-user-avatar">{{ store.displayName?.slice(0, 1) }}</el-avatar>
+      <!-- 居中 Logo（绝对定位居中，复刻 OpenProject） -->
+      <div class="op-topbar--logo">
+        <router-link to="/projects" class="op-logo--link">
+          <span class="op-logo--text">港深 BIM</span>
+        </router-link>
+      </div>
+
+      <!-- 右侧：搜索 + 操作图标 -->
+      <div class="op-topbar--right">
+        <div class="op-app-search">
+          <el-input
+            v-model="searchText"
+            placeholder="搜索工作包…"
+            clearable
+            size="small"
+            class="op-app-search--input"
+            @keyup.enter="onSearch"
+          >
+            <template #prefix><el-icon><Search /></el-icon></template>
+          </el-input>
+        </div>
+
+        <ul class="op-app-menu">
+          <li class="op-app-menu--item">
+            <button class="op-app-menu--item-action" title="快速添加">
+              <el-icon><Plus /></el-icon>
             </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item disabled>{{ roleName }}</el-dropdown-item>
-                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </li>
-      </ul>
+          </li>
+          <li class="op-app-menu--item">
+            <button class="op-app-menu--item-action" title="通知">
+              <el-icon><Bell /></el-icon>
+            </button>
+          </li>
+          <li class="op-app-menu--item">
+            <button class="op-app-menu--item-action" title="帮助">
+              <el-icon><QuestionFilled /></el-icon>
+            </button>
+          </li>
+          <li class="op-app-menu--item">
+            <el-dropdown trigger="click" @command="onUserCommand">
+              <button class="op-app-menu--item-action op-app-header--user-menu-button">
+                <el-avatar :size="28" class="op-top-menu-user-avatar">{{ store.displayName?.slice(0, 1) }}</el-avatar>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item disabled>{{ roleName }}</el-dropdown-item>
+                  <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </li>
+        </ul>
+      </div>
     </header>
 
     <!-- 主体：对齐 OpenProject op-body 结构 -->
@@ -172,12 +166,6 @@ const currentProjectId = computed(() => Number(route.params.id) || null)
 const isInProject = computed(() => route.params.id !== undefined)
 const projectOptions = computed(() => projects.value.map((p) => ({ id: p.id, identifier: p.identifier, name: p.name })))
 
-function isGlobalActive(key: string) {
-  if (key === 'projects') return route.path.startsWith('/projects') && !isInProject.value
-  if (key === 'settings') return route.path.startsWith('/settings')
-  return false
-}
-
 function onProjectSwitch(val: string | undefined) {
   if (!val) {
     router.push('/projects')
@@ -208,23 +196,70 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 </script>
 
 <style scoped>
-/* ===== 整体布局（对齐 OpenProject base.html.erb） ===== */
-.op-app { height: 100vh; display: flex; flex-direction: column; }
+/* ===== 整体布局（复刻 OpenProject base.html.erb） ===== */
+.op-app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-/* ===== 顶栏（对齐 OpenProject .op-topbar） ===== */
+/* ===== 顶栏（复刻 OpenProject .op-topbar） ===== */
 .op-topbar {
   height: 52px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 8px 0 0;
   background: var(--op-topbar-bg, #fff);
   border-bottom: 1px solid var(--op-border);
   flex-shrink: 0;
   z-index: 100;
+  position: relative;
 }
 
-/* 菜单列表（对齐 OpenProject .op-app-menu） */
+/* 左侧：华夫格按钮 */
+.op-topbar--left {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  z-index: 1;
+}
+
+/* 居中 Logo（绝对定位，视觉居中） */
+.op-topbar--logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.op-logo--link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.op-logo--text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--op-main-dark, #1a3a5c);
+  white-space: nowrap;
+}
+
+/* 右侧区域：搜索 + 图标菜单 */
+.op-topbar--right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 8px;
+  padding-right: 8px;
+}
+
+/* 搜索（复刻 OpenProject .op-app-search） */
+.op-app-search {
+  width: 280px;
+}
+.op-app-search--input {
+  width: 100%;
+}
+
+/* 菜单列表（复刻 OpenProject .op-app-menu） */
 .op-app-menu {
   display: flex;
   align-items: center;
@@ -233,70 +268,63 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   padding: 0;
   gap: 0;
 }
-.op-app-menu--left { padding-left: 8px; gap: 2px; }
-.op-app-menu--right { padding-right: 8px; gap: 0; }
+.op-app-menu--item {
+  margin: 0;
+}
 
-/* 菜单项（对齐 OpenProject .op-app-menu--item） */
-.op-app-menu--item { margin: 0; }
-
-/* 菜单链接/按钮（对齐 OpenProject .op-app-menu--item-action） */
+/* 菜单按钮（复刻 OpenProject .op-app-menu--item-action） */
 .op-app-menu--item-action {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: var(--borderRadius-medium, 4px);
   background: transparent;
-  color: var(--op-gray-2);
-  text-decoration: none;
-  font-size: 14px;
+  color: var(--op-gray-2, #575757);
   cursor: pointer;
   transition: background .12s, color .12s;
-  white-space: nowrap;
 }
 .op-app-menu--item-action:hover {
-  background: var(--control-transparent-bgColor-hover, rgba(0,0,0,.04));
-  color: var(--op-main);
-}
-.op-app-menu--item-action.selected {
-  background: var(--op-main-light, #f0f5ff);
-  color: var(--op-main-dark, #1a3a5c);
-  font-weight: 600;
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+  color: var(--op-main, #1a6fb5);
 }
 
-/* Logo 图标（对齐 OpenProject .op-logo--icon） */
-.op-logo--icon {
-  background: var(--op-main);
+/* 华夫格按钮 */
+.op-app-menu--waffle {
+  width: 40px;
+  height: 40px;
+}
+
+/* 用户头像 */
+.op-top-menu-user-avatar {
+  background: var(--op-main, #1a6fb5);
   color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 6px;
-  border-radius: 4px;
-  line-height: 1;
 }
-
-/* 搜索（对齐 OpenProject .op-app-search） */
-.op-app-search {
-  flex: 1;
-  max-width: 480px;
-  padding: 0 16px;
-}
-.op-app-search--input { width: 100%; }
-
-/* 用户头像（对齐 OpenProject .op-top-menu-user-avatar） */
-.op-top-menu-user-avatar { background: var(--op-main); color: #fff; }
 .op-app-header--user-menu-button {
   padding: 2px;
   border: none;
   background: transparent;
   cursor: pointer;
   border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.op-app-header--user-menu-button:hover { background: var(--control-transparent-bgColor-hover, rgba(0,0,0,.04)); }
+.op-app-header--user-menu-button:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+}
 
-/* ===== 主体（对齐 OpenProject op-body → content-wrapper → content） ===== */
-.op-body { flex: 1; display: flex; overflow: hidden; }
+/* ===== 主体（复刻 OpenProject op-body → content-wrapper → content） ===== */
+.op-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* 侧边栏 */
 .op-sidebar {
   width: 220px;
   flex-shrink: 0;
@@ -310,9 +338,22 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   padding: 12px 16px 8px;
   border-bottom: 1px solid var(--op-border);
 }
-.op-sidebar--project-switcher { width: 100%; }
-.op-sidebar--project-identifier { color: var(--op-gray-3); font-size: 12px; margin-right: 6px; }
-.op-sidebar--project-name { font-size: 13px; }
-.content-wrapper { flex: 1; overflow-y: auto; }
-.content { padding: 20px; }
+.op-sidebar--project-switcher {
+  width: 100%;
+}
+.op-sidebar--project-identifier {
+  color: var(--op-gray-3, #999);
+  font-size: 12px;
+  margin-right: 6px;
+}
+.op-sidebar--project-name {
+  font-size: 13px;
+}
+.content-wrapper {
+  flex: 1;
+  overflow-y: auto;
+}
+.content {
+  padding: 20px;
+}
 </style>
