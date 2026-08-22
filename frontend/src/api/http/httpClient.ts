@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 // 后端 API 基地址（开发阶段：后端跑在 5100；生产可配 VITE_API_BASE）
-const baseURL = import.meta.env.VITE_API_BASE || 'http://localhost:5100'
+const baseURL = import.meta.env.VITE_API_BASE || 'http://localhost:5162'
 
 const client = axios.create({
   baseURL,

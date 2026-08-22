@@ -1,6 +1,6 @@
 <template>
   <div class="op-app">
-    <!-- 顶栏：OpenProject 风格（品牌 + 全局导航 + 全局搜索 + 用户菜单） -->
+    <!-- 顶栏：对齐 OpenProject topbar 结构 -->
     <header class="op-topbar">
       <div class="topbar-left">
         <div class="brand" @click="router.push('/projects')">
@@ -17,13 +17,29 @@
         </nav>
       </div>
 
+      <!-- center：全局搜索（对齐 OpenProject） -->
       <div class="topbar-center">
+        <el-input
+          v-model="searchText"
+          placeholder="搜索工作包…"
+          clearable
+          size="small"
+          class="global-search"
+          @keyup.enter="onSearch"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+      </div>
+
+      <div class="topbar-right">
+        <!-- 项目切换器 -->
         <el-select
           v-if="projectOptions.length"
           :model-value="String(currentProjectId ?? '')"
           placeholder="选择项目"
           filterable
           clearable
+          size="small"
           class="project-switcher"
           @change="onProjectSwitch"
         >
@@ -32,14 +48,7 @@
             <span class="opt-name">{{ p.name }}</span>
           </el-option>
         </el-select>
-      </div>
-
-      <div class="topbar-right">
-        <div class="global-search">
-          <el-input v-model="searchText" placeholder="全局搜索工作包…" clearable size="small" @keyup.enter="onSearch">
-            <template #prefix><el-icon><Search /></el-icon></template>
-          </el-input>
-        </div>
+        <!-- 用户菜单 -->
         <el-dropdown trigger="click" @command="onUserCommand">
           <div class="user-chip">
             <el-avatar :size="28" class="user-avatar">{{ store.displayName?.slice(0, 1) }}</el-avatar>
@@ -56,12 +65,16 @@
       </div>
     </header>
 
-    <!-- 主体：项目模块侧栏 + 内容区 -->
+    <!-- 主体：对齐 OpenProject op-body 结构 -->
     <div class="op-body">
-      <OpSidebar v-if="isInProject" :groups="projectMenuGroups" :selected-key="activeProjectMenu" @select="onProjectMenuSelect" />
+      <aside v-if="isInProject" class="op-sidebar">
+        <OpSidebar :groups="projectMenuGroups" :selected-key="activeProjectMenu" @select="onProjectMenuSelect" />
+      </aside>
 
-      <main class="op-main">
-        <router-view />
+      <main id="content-wrapper" class="content-wrapper">
+        <div id="content" class="content">
+          <router-view />
+        </div>
       </main>
     </div>
   </div>
@@ -173,20 +186,24 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 </script>
 
 <style scoped>
+/* ===== 第一层：整体布局（对齐 OpenProject base.html.erb） ===== */
 .op-app { height: 100vh; display: flex; flex-direction: column; }
+
+/* 顶栏 */
 .op-topbar {
   height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  background: #fff;
+  background: var(--op-topbar-bg, #fff);
   border-bottom: 1px solid var(--op-border);
   flex-shrink: 0;
   gap: 16px;
+  z-index: 100;
 }
 .topbar-left { display: flex; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.brand { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
 .brand-logo {
   background: var(--op-main);
   color: #fff;
@@ -209,18 +226,31 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 }
 .gitem:hover { background: var(--op-main-lighter); color: var(--op-main); }
 .gitem.active { background: var(--op-main-light); color: var(--op-main-dark); font-weight: 600; }
-.topbar-center { flex: 1; max-width: 380px; }
-.project-switcher { width: 100%; }
+
+/* center：全局搜索 */
+.topbar-center { flex: 1; max-width: 480px; }
+.global-search { width: 100%; }
+
+/* right：项目切换 + 用户 */
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.project-switcher { width: 200px; }
 .opt-identifier { color: var(--op-gray-3); font-size: 12px; margin-right: 8px; }
 .opt-name { font-size: 13px; }
-.topbar-right { display: flex; align-items: center; gap: 16px; }
-.global-search { width: 220px; }
 .user-chip { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
 .user-chip:hover { background: var(--op-main-lighter); }
 .user-avatar { background: var(--op-main); color: #fff; }
 .user-name { font-size: 14px; color: var(--op-gray-2); }
 .caret { color: var(--op-gray-3); font-size: 12px; }
 
+/* 主体：sidebar + content（对齐 OpenProject op-body → content-wrapper → content） */
 .op-body { flex: 1; display: flex; overflow: hidden; }
-.op-main { flex: 1; overflow-y: auto; padding: 20px; }
+.op-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--op-border);
+  background: var(--op-bg-main, #fff);
+  overflow-y: auto;
+}
+.content-wrapper { flex: 1; overflow-y: auto; }
+.content { padding: 20px; }
 </style>

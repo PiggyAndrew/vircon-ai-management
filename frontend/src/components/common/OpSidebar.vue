@@ -91,7 +91,7 @@ function resolveRouterLink(_route: string) {
 </script>
 
 <style scoped>
-.op-sidebar { width: 220px; flex-shrink: 0; padding: 16px 0; border-right: 1px solid var(--op-border); background: var(--op-bg-main); overflow-y: auto; }
+.op-sidebar { padding: 16px 0; overflow-y: auto; }
 
 .op-sidebar--items { list-style: none; margin: 0; padding: 0; }
 .op-sidebar--items.nested { margin-bottom: 8px; }
