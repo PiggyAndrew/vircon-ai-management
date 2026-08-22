@@ -6,6 +6,8 @@ public class ProjectListQuery
     public int? TeamId { get; set; }
     public bool? IsTemplate { get; set; }
     public string? Search { get; set; }
+    /// <summary>是否包含已归档项目（默认 false，仅返回活跃项目）。</summary>
+    public bool IncludeArchived { get; set; }
 }
 
 public class CreateProjectRequest
@@ -69,6 +71,9 @@ public class ProjectDto
     public DateTime CreatedAt { get; set; }
     public int TaskCount { get; set; }
     public int OpenTaskCount { get; set; }
+    public bool Favorited { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime? ArchivedAt { get; set; }
 }
 
 public class ProjectTaskCounts

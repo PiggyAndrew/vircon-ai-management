@@ -1,5 +1,11 @@
 <template>
   <div class="overview" v-loading="loading">
+    <el-alert v-if="project?.isActive === false" type="warning" :closable="false" show-icon style="margin-bottom: 16px">
+      该项目已归档（{{ project?.archivedAt?.slice(0,10) }}）。归档项目不显示在默认项目列表中。
+      <template #extra>
+        <el-button type="primary" size="small" @click="doActivate">激活项目</el-button>
+      </template>
+    </el-alert>
     <div class="ov-grid">
       <!-- 状态 / 描述组件 -->
       <el-card class="widget">
@@ -76,6 +82,24 @@
         </div>
       </el-card>
 
+      <!-- 版本组件 -->
+      <el-card class="widget" style="grid-column: span 2">
+        <template #header>
+          <div class="whead">
+            <span class="wtitle">版本</span>
+            <router-link :to="`/projects/${projectId}/settings`" class="more-link">设置 →</router-link>
+          </div>
+        </template>
+        <el-empty v-if="versions.length === 0" description="暂无版本" :image-size="60" />
+        <div v-else class="version-list">
+          <div v-for="v in versions" :key="v.id" class="version-row">
+            <span class="version-name">{{ v.name }}</span>
+            <el-tag v-if="v.status === 'locked'" type="warning" size="small">锁定</el-tag>
+            <span class="version-date">{{ v.dueDate?.slice(0, 10) }}</span>
+          </div>
+        </div>
+      </el-card>
+
       <!-- 近期工作包组件 -->
       <el-card class="widget" style="grid-column: span 2">
         <template #header>
@@ -112,6 +136,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import { workPackageApi, settingsApi, projectApi, adminApi } from '../../../api'
 
 const props = defineProps<{ projectId: number }>()
@@ -124,6 +149,7 @@ const types = ref<any[]>([])
 const statuses = ref<any[]>([])
 const workPackages = ref<any[]>([])
 const members = ref<any[]>([])
+const versions = ref<any[]>([])
 const loading = ref(false)
 
 const statusName = computed(() => statusMap.value.find((s) => s.id === project.value?.statusId)?.name ?? '')
@@ -150,13 +176,14 @@ const msStatusColor = (id: number) => statuses.value.find((s) => s.id === id)?.c
 
 onMounted(async () => {
   loading.value = true
-  const [p, sts, phs, ts, wps, ms] = await Promise.all([
+  const [p, sts, phs, ts, wps, ms, vers] = await Promise.all([
     projectApi.getProject(props.projectId),
     settingsApi.listProjectStatuses(),
     settingsApi.listLifecyclePhases(),
     settingsApi.listTypes(),
     workPackageApi.listWorkPackages({ projectId: props.projectId }),
-    adminApi.listProjectMembers(props.projectId)
+    adminApi.listProjectMembers(props.projectId),
+    settingsApi.listVersions(props.projectId)
   ])
   project.value = p
   statusMap.value = sts
@@ -165,8 +192,17 @@ onMounted(async () => {
   statuses.value = await settingsApi.listStatuses()
   workPackages.value = wps
   members.value = ms
+  versions.value = vers
   loading.value = false
 })
+
+async function doActivate() {
+  try {
+    await projectApi.activateProject(props.projectId)
+    ElMessage.success('项目已激活')
+    project.value = { ...project.value, isActive: true, archivedAt: null }
+  } catch (e: any) { ElMessage.error(e.message) }
+}
 </script>
 
 <style scoped>
@@ -198,4 +234,9 @@ onMounted(async () => {
 .member-avatar { background: var(--op-main); color: #fff; flex-shrink: 0; }
 .member-name { font-size: 13px; }
 .subject-link { color: var(--op-main); cursor: pointer; }
+.version-list { display: flex; flex-direction: column; gap: 8px; }
+.version-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 4px; }
+.version-row:hover { background: var(--op-bg-muted); }
+.version-name { font-size: 13px; font-weight: 500; }
+.version-date { color: var(--op-gray-3); font-size: 12px; margin-left: auto; }
 </style>

@@ -22,6 +22,10 @@ public class ProjectRepository : IProjectRepository
     {
         var q = _db.Projects.AsQueryable();
 
+        // 默认只返回活跃项目；IncludeArchived=true 时返回全部
+        if (!query.IncludeArchived)
+            q = q.Where(p => p.IsActive);
+
         if (query.StatusId.HasValue)
             q = q.Where(p => p.StatusId == query.StatusId.Value);
         if (query.IsTemplate.HasValue)
@@ -132,4 +136,30 @@ public class ProjectRepository : IProjectRepository
 
     public async Task<IReadOnlyList<ProjectLifecyclePhase>> GetLifecyclePhasesAsync(CancellationToken ct = default) =>
         await _db.ProjectLifecyclePhases.AsNoTracking().OrderBy(l => l.Id).ToListAsync(ct);
+
+    // ---------- 收藏 ----------
+
+    public async Task<bool> IsFavoritedAsync(int projectId, Guid userId, CancellationToken ct = default) =>
+        await _db.Favorites.AnyAsync(f => f.ProjectId == projectId && f.UserId == userId, ct);
+
+    public async Task AddFavoriteAsync(int projectId, Guid userId, CancellationToken ct = default)
+    {
+        if (await IsFavoritedAsync(projectId, userId, ct)) return;
+        _db.Favorites.Add(new Favorite { ProjectId = projectId, UserId = userId });
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task RemoveFavoriteAsync(int projectId, Guid userId, CancellationToken ct = default)
+    {
+        var fav = await _db.Favorites.FirstOrDefaultAsync(f => f.ProjectId == projectId && f.UserId == userId, ct);
+        if (fav is null) return;
+        _db.Favorites.Remove(fav);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<List<int>> GetFavoritedProjectIdsAsync(Guid userId, CancellationToken ct = default) =>
+        await _db.Favorites.AsNoTracking()
+            .Where(f => f.UserId == userId)
+            .Select(f => f.ProjectId)
+            .ToListAsync(ct);
 }

@@ -17,6 +17,7 @@
           <el-option v-for="s in statusMap" :key="s.id" :label="s.name" :value="s.id" />
         </el-select>
         <el-checkbox v-model="onlyFav" label="只看收藏" />
+        <el-checkbox v-model="includeArchived" label="含已归档" />
       </div>
     </div>
 
@@ -38,6 +39,7 @@
           <template #default="{ row }">
             <span class="pname">{{ row.name }}</span>
             <el-tag v-if="row.isTemplate" type="warning" size="small" style="margin-left: 6px">模板</el-tag>
+            <el-tag v-if="row.isActive === false" type="info" size="small" style="margin-left: 6px">已归档</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="甲方" prop="clientName" min-width="120" />
@@ -72,7 +74,8 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item v-if="canEdit" command="edit">编辑</el-dropdown-item>
-                  <el-dropdown-item command="archive" :disabled="row.isTemplate">归档</el-dropdown-item>
+                  <el-dropdown-item v-if="row.isActive !== false" command="archive" :disabled="row.isTemplate">归档</el-dropdown-item>
+                  <el-dropdown-item v-else command="activate">激活</el-dropdown-item>
                   <el-dropdown-item command="delete" :disabled="row.isTemplate" divided>删除</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
@@ -134,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { projectApi, settingsApi } from '../../api'
@@ -157,6 +160,7 @@ const editForm = ref<any>({})
 const search = ref('')
 const statusFilter = ref<number>()
 const onlyFav = ref(false)
+const includeArchived = ref(false)
 const favs = ref<Set<number>>(new Set())
 
 const statusMap = ref<any[]>([])
@@ -182,14 +186,19 @@ const phaseName = (id?: number) => phaseMap.value.find((p) => p.id === id)?.name
 
 function isFav(id: number) { return favs.value.has(id) }
 function toggleFav(row: any) {
-  if (favs.value.has(row.id)) favs.value.delete(row.id)
-  else favs.value.add(row.id)
+  if (favs.value.has(row.id)) {
+    favs.value.delete(row.id)
+    projectApi.removeFavorite(row.id)
+  } else {
+    favs.value.add(row.id)
+    projectApi.addFavorite(row.id)
+  }
 }
 
 async function load() {
   loading.value = true
   const [ps, sts, phs] = await Promise.all([
-    projectApi.listProjects(),
+    projectApi.listProjects(includeArchived.value),
     settingsApi.listProjectStatuses(),
     settingsApi.listLifecyclePhases()
   ])
@@ -197,6 +206,8 @@ async function load() {
   templates.value = ps.filter((p) => p.isTemplate)
   statusMap.value = sts
   phaseMap.value = phs
+  // 初始化收藏状态（从后端 ProjectDto.favorited 读取）
+  favs.value = new Set(ps.filter((p: any) => p.favorited).map((p: any) => p.id))
   loading.value = false
 }
 
@@ -222,9 +233,15 @@ function onRowCommand(cmd: string, row: any) {
     editForm.value = { ...row }
     editVisible.value = true
   } else if (cmd === 'archive') {
-    ElMessageBox.confirm(`确认归档项目「${row.name}」？`, '归档', { type: 'warning' }).then(async () => {
-      await projectApi.updateProject(row.id, { statusId: 5 })
+    ElMessageBox.confirm(`确认归档项目「${row.name}」？归档后默认列表不可见。`, '归档', { type: 'warning' }).then(async () => {
+      await projectApi.archiveProject(row.id)
       ElMessage.success('已归档')
+      load()
+    }).catch(() => {})
+  } else if (cmd === 'activate') {
+    ElMessageBox.confirm(`确认激活项目「${row.name}」？`, '激活', { type: 'info' }).then(async () => {
+      await projectApi.activateProject(row.id)
+      ElMessage.success('已激活')
       load()
     }).catch(() => {})
   } else if (cmd === 'delete') {
@@ -248,6 +265,8 @@ function openProject(row: any) {
   ws.setTab('overview')
   router.push(`/projects/${row.id}/overview`)
 }
+
+watch(includeArchived, () => load())
 
 onMounted(load)
 </script>

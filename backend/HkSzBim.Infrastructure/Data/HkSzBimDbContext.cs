@@ -38,6 +38,7 @@ public class HkSzBimDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, G
     public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
     public DbSet<CustomField> CustomFields => Set<CustomField>();
     public DbSet<CustomValue> CustomValues => Set<CustomValue>();
+    public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<WorkPackageRelation> WorkPackageRelations => Set<WorkPackageRelation>();
     public DbSet<Journal> Journals => Set<Journal>();
     public DbSet<Watcher> Watchers => Set<Watcher>();
@@ -74,6 +75,13 @@ public class HkSzBimDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, G
 
         builder.Entity<Role>(e => JsonList(e.Property(r => r.PermissionKeys)));
         builder.Entity<GlobalRole>(e => JsonList(e.Property(r => r.PermissionKeys)));
+
+        // ---- 收藏（对齐 OpenProject Favorite）----
+        builder.Entity<Favorite>(e =>
+        {
+            e.HasIndex(f => new { f.UserId, f.ProjectId }).IsUnique();
+            e.HasOne<Project>().WithMany().HasForeignKey(f => f.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<UserGlobalRole>(e =>
         {

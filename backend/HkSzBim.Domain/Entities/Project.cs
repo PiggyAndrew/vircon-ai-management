@@ -18,5 +18,7 @@ public class Project
     public int? LifecyclePhaseId { get; set; }
     public string? ClientName { get; set; }
     public List<string> EnabledModules { get; set; } = new();
+    public bool IsActive { get; set; } = true;
+    public DateTime? ArchivedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

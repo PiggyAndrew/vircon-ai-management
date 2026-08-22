@@ -6,7 +6,9 @@ namespace HkSzBim.Application.Interfaces;
 public interface IProjectService
 {
     Task<IReadOnlyList<ProjectDto>> ListAsync(ProjectListQuery query, CancellationToken ct = default);
+    Task<IReadOnlyList<ProjectDto>> ListAsync(ProjectListQuery query, Guid? userId, CancellationToken ct = default);
     Task<ProjectDto?> GetAsync(int id, CancellationToken ct = default);
+    Task<ProjectDto?> GetAsync(int id, Guid? userId, CancellationToken ct = default);
     Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default);
     Task<ProjectDto> UpdateAsync(int id, UpdateProjectRequest request, CancellationToken ct = default);
     Task DeleteAsync(int id, CancellationToken ct = default);
@@ -23,6 +25,9 @@ public interface IProjectService
     Task<IReadOnlyList<ProjectLifecyclePhaseDto>> ListLifecyclePhasesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ProjectModuleDefDto>> ListModulesAsync(CancellationToken ct = default);
     Task<bool> IsModuleEnabledAsync(int projectId, string moduleKey, CancellationToken ct = default);
+    Task ToggleFavoriteAsync(int projectId, Guid userId, bool favorite, CancellationToken ct = default);
+    Task ArchiveAsync(int projectId, CancellationToken ct = default);
+    Task ActivateAsync(int projectId, CancellationToken ct = default);
 }
 
 public interface IProjectRepository
@@ -50,4 +55,10 @@ public interface IProjectRepository
 
     // 用户显示名（成员 DTO 组装用）
     Task<IReadOnlyDictionary<Guid, string>> GetDisplayNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+
+    // 收藏
+    Task<bool> IsFavoritedAsync(int projectId, Guid userId, CancellationToken ct = default);
+    Task AddFavoriteAsync(int projectId, Guid userId, CancellationToken ct = default);
+    Task RemoveFavoriteAsync(int projectId, Guid userId, CancellationToken ct = default);
+    Task<List<int>> GetFavoritedProjectIdsAsync(Guid userId, CancellationToken ct = default);
 }

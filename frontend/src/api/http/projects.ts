@@ -34,11 +34,14 @@ const toProject = (dto: any): Project => ({
     displayName: m.userDisplayName || m.userId,
     roleName: (m.roleNames || [])[0] || ''
   })),
-  createdAt: dto.createdAt
+  createdAt: dto.createdAt,
+  favorited: dto.favorited || false,
+  isActive: dto.isActive !== false,
+  archivedAt: dto.archivedAt || undefined
 })
 
-export async function listProjects(): Promise<Project[]> {
-  const data = await http.get('/api/projects')
+export async function listProjects(includeArchived = false): Promise<Project[]> {
+  const data = await http.get('/api/projects', { params: { includeArchived } })
   return (data || []).map(toProject)
 }
 
@@ -56,6 +59,22 @@ export async function updateProject(id: number, patch: Partial<Project>): Promis
 
 export async function deleteProject(id: number): Promise<void> {
   await http.delete(`/api/projects/${id}`)
+}
+
+export async function addFavorite(id: number): Promise<void> {
+  await http.post(`/api/projects/${id}/favorite`)
+}
+
+export async function removeFavorite(id: number): Promise<void> {
+  await http.delete(`/api/projects/${id}/favorite`)
+}
+
+export async function archiveProject(id: number): Promise<void> {
+  await http.post(`/api/projects/${id}/archive`)
+}
+
+export async function activateProject(id: number): Promise<void> {
+  await http.post(`/api/projects/${id}/activate`)
 }
 
 // 可选用户列表（项目成员"添加成员"下拉，对所有登录用户开放）

@@ -18,6 +18,9 @@ public class ProjectService : IProjectService
     }
 
     public async Task<IReadOnlyList<ProjectDto>> ListAsync(ProjectListQuery query, CancellationToken ct = default)
+        => await ListAsync(query, null, ct);
+
+    public async Task<IReadOnlyList<ProjectDto>> ListAsync(ProjectListQuery query, Guid? userId, CancellationToken ct = default)
     {
         var projects = await _projects.QueryAsync(query, ct);
         var counts = await _projects.GetTaskCountsAsync(projects.Select(p => p.Id).ToList(), ct);
@@ -28,13 +31,22 @@ public class ProjectService : IProjectService
         var memberUserIds = members.Select(m => m.UserId).Distinct().ToList();
         var displayNames = await _projects.GetDisplayNamesAsync(memberUserIds, ct);
 
+        // 收藏状态（当前用户）
+        var favoritedIds = new HashSet<int>();
+        if (userId.HasValue)
+            favoritedIds = (await GetFavoritedProjectIdsAsync(userId.Value, ct)).ToHashSet();
+
         return projects
             .Select(p => ToDto(p, counts.GetValueOrDefault(p.Id), statusNames, phaseNames,
-                members.Where(m => m.ProjectId == p.Id).ToList(), roles, displayNames))
+                members.Where(m => m.ProjectId == p.Id).ToList(), roles, displayNames,
+                favoritedIds.Contains(p.Id)))
             .ToList();
     }
 
     public async Task<ProjectDto?> GetAsync(int id, CancellationToken ct = default)
+        => await GetAsync(id, null, ct);
+
+    public async Task<ProjectDto?> GetAsync(int id, Guid? userId, CancellationToken ct = default)
     {
         var project = await _projects.GetByIdAsync(id, ct);
         if (project is null) return null;
@@ -46,7 +58,8 @@ public class ProjectService : IProjectService
         var members = await _projects.GetMembersAsync(id, ct);
         var displayNames = await _projects.GetDisplayNamesAsync(members.Select(m => m.UserId).ToList(), ct);
 
-        return ToDto(project, counts.GetValueOrDefault(id), statusNames, phaseNames, members, roles, displayNames);
+        var favorited = userId.HasValue && await _projects.IsFavoritedAsync(id, userId.Value, ct);
+        return ToDto(project, counts.GetValueOrDefault(id), statusNames, phaseNames, members, roles, displayNames, favorited);
     }
 
     public async Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default)
@@ -338,6 +351,36 @@ public class ProjectService : IProjectService
         return project.EnabledModules?.Contains(moduleKey) == true;
     }
 
+    public async Task ToggleFavoriteAsync(int projectId, Guid userId, bool favorite, CancellationToken ct = default)
+    {
+        if (favorite)
+            await _projects.AddFavoriteAsync(projectId, userId, ct);
+        else
+            await _projects.RemoveFavoriteAsync(projectId, userId, ct);
+    }
+
+    public async Task ArchiveAsync(int projectId, CancellationToken ct = default)
+    {
+        var project = await _projects.GetByIdAsync(projectId, ct);
+        if (project is null)
+            throw new BusinessException(404, "项目不存在");
+        if (project.IsTemplate)
+            throw new BusinessException(400, "模板项目不可归档");
+        project.IsActive = false;
+        project.ArchivedAt = DateTime.UtcNow;
+        await _projects.UpdateAsync(project, ct);
+    }
+
+    public async Task ActivateAsync(int projectId, CancellationToken ct = default)
+    {
+        var project = await _projects.GetByIdAsync(projectId, ct);
+        if (project is null)
+            throw new BusinessException(404, "项目不存在");
+        project.IsActive = true;
+        project.ArchivedAt = null;
+        await _projects.UpdateAsync(project, ct);
+    }
+
     private static string ModuleName(string key) => key switch
     {
         ProjectModules.WorkPackageTracking => "工作包",
@@ -420,7 +463,8 @@ public class ProjectService : IProjectService
         IReadOnlyDictionary<int, string> phaseNames,
         IReadOnlyCollection<ProjectMember> members,
         IReadOnlyCollection<Role> roles,
-        IReadOnlyDictionary<Guid, string> displayNames) => new()
+        IReadOnlyDictionary<Guid, string> displayNames,
+        bool favorited = false) => new()
         {
             Id = p.Id,
             ParentId = p.ParentId,
@@ -439,6 +483,9 @@ public class ProjectService : IProjectService
             CreatedAt = p.CreatedAt,
             TaskCount = counts?.Total ?? 0,
             OpenTaskCount = counts?.Open ?? 0,
+            Favorited = favorited,
+            IsActive = p.IsActive,
+            ArchivedAt = p.ArchivedAt,
             Members = members.Select(m => new ProjectMemberDto
             {
                 UserId = m.UserId,
@@ -449,4 +496,7 @@ public class ProjectService : IProjectService
                     .ToList()
             }).ToList()
         };
+
+    private async Task<List<int>> GetFavoritedProjectIdsAsync(Guid userId, CancellationToken ct) =>
+        await _projects.GetFavoritedProjectIdsAsync(userId, ct);
 }

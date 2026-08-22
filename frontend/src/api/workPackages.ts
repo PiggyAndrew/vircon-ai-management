@@ -142,6 +142,9 @@ export interface Project {
   enabledModules?: string[]
   members?: ProjectMember[]
   createdAt: string
+  favorited?: boolean
+  isActive?: boolean
+  archivedAt?: string
 }
 
 export interface TimeEntry {
