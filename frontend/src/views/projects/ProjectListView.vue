@@ -1,148 +1,151 @@
 <template>
-  <div class="project-list">
-    <el-page-header content="项目" />
+  <div class="project-list-layout">
+    <OpSidebar :groups="sidebarGroups" :selected-key="activeView" @select="onSidebarSelect" />
 
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <el-button v-if="canAdd" type="primary" @click="openCreate()">
-          <el-icon style="margin-right: 4px"><Plus /></el-icon>新建项目
-        </el-button>
-        <el-button v-if="canAdd" @click="openCreate(true)">从模板新建</el-button>
-      </div>
-      <div class="toolbar-right">
-        <el-input v-model="search" placeholder="搜索项目名称…" clearable size="default" style="width: 220px">
-          <template #prefix><el-icon><Search /></el-icon></template>
-        </el-input>
-        <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 140px" @change="">
-          <el-option v-for="s in statusMap" :key="s.id" :label="s.name" :value="s.id" />
-        </el-select>
-        <el-checkbox v-model="onlyFav" label="只看收藏" />
-        <el-checkbox v-model="includeArchived" label="含已归档" />
-      </div>
-    </div>
-
-    <el-card>
-      <el-table :data="filteredProjects" v-loading="loading" row-key="id" @row-click="openProject">
-        <el-table-column width="50">
-          <template #default="{ row }">
-            <el-icon
-              class="fav-star"
-              :class="{ on: isFav(row.id) }"
-              @click.stop="toggleFav(row)"
-            ><StarFilled /></el-icon>
-          </template>
-        </el-table-column>
-        <el-table-column prop="identifier" label="标识" width="120">
-          <template #default="{ row }"><span class="identifier">{{ row.identifier }}</span></template>
-        </el-table-column>
-        <el-table-column prop="name" label="项目名称" min-width="180">
-          <template #default="{ row }">
-            <span class="pname">{{ row.name }}</span>
-            <el-tag v-if="row.isTemplate" type="warning" size="small" style="margin-left: 6px">模板</el-tag>
-            <el-tag v-if="row.isActive === false" type="info" size="small" style="margin-left: 6px">已归档</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="甲方" prop="clientName" min-width="120" />
-        <el-table-column label="状态" width="110">
-          <template #default="{ row }">
-            <el-tag :color="statusColor(row.statusId)" effect="dark" size="small">{{ statusName(row.statusId) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="生命周期" width="100">
-          <template #default="{ row }">{{ phaseName(row.lifecyclePhaseId) }}</template>
-        </el-table-column>
-        <el-table-column label="工期" width="200">
-          <template #default="{ row }">
-            <span class="dates">{{ row.startDate || '-' }} ~ {{ row.dueDate || '长期' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="成员" min-width="160">
-          <template #default="{ row }">
-            <el-tooltip v-if="(row.members || []).length" :content="(row.members || []).map((m: any) => m.displayName).join('、')">
-              <div class="avatar-stack">
-                <el-avatar v-for="m in (row.members || []).slice(0, 4)" :key="m.userId" :size="22" class="stack-avatar">{{ m.displayName?.slice(0, 1) }}</el-avatar>
-                <span v-if="(row.members || []).length > 4" class="more-count">+{{ (row.members || []).length - 4 }}</span>
-              </div>
-            </el-tooltip>
-            <span v-else class="dim">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column width="80" align="center">
-          <template #default="{ row }">
-            <el-dropdown trigger="click" @command="(c: string) => onRowCommand(c, row)" @click.stop>
-              <el-icon class="row-more"><MoreFilled /></el-icon>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item v-if="canEdit" command="edit">编辑</el-dropdown-item>
-                  <el-dropdown-item v-if="row.isActive !== false" command="archive" :disabled="row.isTemplate">归档</el-dropdown-item>
-                  <el-dropdown-item v-else command="activate">激活</el-dropdown-item>
-                  <el-dropdown-item command="delete" :disabled="row.isTemplate" divided>删除</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <el-dialog v-model="createVisible" :title="fromTemplate ? '从模板新建项目' : '新建项目'" width="520px">
-      <el-form :model="form" label-width="90px">
-        <el-form-item label="项目标识" required>
-          <el-input v-model="form.identifier" placeholder="如 DEMO-004" />
-        </el-form-item>
-        <el-form-item label="项目名称" required>
-          <el-input v-model="form.name" />
-        </el-form-item>
-        <el-form-item label="甲方">
-          <el-input v-model="form.clientName" />
-        </el-form-item>
-        <el-form-item v-if="fromTemplate" label="源模板">
-          <el-select v-model="form.fromTemplateId" placeholder="选择模板项目" style="width: 100%">
-            <el-option v-for="p in templates" :key="p.id" :label="p.name" :value="p.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始日期">
-          <el-date-picker v-model="form.startDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="截止日期">
-          <el-date-picker v-model="form.dueDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="createVisible = false">取消</el-button>
-        <el-button type="primary" @click="doCreate">创建</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="editVisible" title="编辑项目" width="520px">
-      <el-form :model="editForm" label-width="90px">
-        <el-form-item label="项目名称" required>
-          <el-input v-model="editForm.name" />
-        </el-form-item>
-        <el-form-item label="甲方">
-          <el-input v-model="editForm.clientName" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="editForm.statusId" style="width: 100%">
+    <div class="project-list-content">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <el-button v-if="canAdd" type="primary" @click="openCreate()">
+            <el-icon style="margin-right: 4px"><Plus /></el-icon>新建项目
+          </el-button>
+          <el-button v-if="canAdd" @click="openCreate(true)">从模板新建</el-button>
+        </div>
+        <div class="toolbar-right">
+          <el-input v-model="search" placeholder="搜索项目名称…" clearable size="default" style="width: 220px">
+            <template #prefix><el-icon><Search /></el-icon></template>
+          </el-input>
+          <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 140px">
             <el-option v-for="s in statusMap" :key="s.id" :label="s.name" :value="s.id" />
           </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="editVisible = false">取消</el-button>
-        <el-button type="primary" @click="doUpdate">保存</el-button>
-      </template>
-    </el-dialog>
+        </div>
+      </div>
+
+      <el-card>
+        <el-table :data="filteredProjects" v-loading="loading" row-key="id" @row-click="openProject">
+          <el-table-column width="50">
+            <template #default="{ row }">
+              <el-icon
+                v-if="activeView !== 'archived'"
+                class="fav-star"
+                :class="{ on: isFav(row.id) }"
+                @click.stop="toggleFav(row)"
+              ><StarFilled /></el-icon>
+            </template>
+          </el-table-column>
+          <el-table-column prop="identifier" label="标识" width="120">
+            <template #default="{ row }"><span class="identifier">{{ row.identifier }}</span></template>
+          </el-table-column>
+          <el-table-column prop="name" label="项目名称" min-width="180">
+            <template #default="{ row }">
+              <span class="pname">{{ row.name }}</span>
+              <el-tag v-if="row.isTemplate" type="warning" size="small" style="margin-left: 6px">模板</el-tag>
+              <el-tag v-if="row.isActive === false" type="info" size="small" style="margin-left: 6px">已归档</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="甲方" prop="clientName" min-width="120" />
+          <el-table-column label="状态" width="110">
+            <template #default="{ row }">
+              <el-tag :color="statusColor(row.statusId)" effect="dark" size="small">{{ statusName(row.statusId) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="生命周期" width="100">
+            <template #default="{ row }">{{ phaseName(row.lifecyclePhaseId) }}</template>
+          </el-table-column>
+          <el-table-column label="工期" width="200">
+            <template #default="{ row }">
+              <span class="dates">{{ row.startDate || '-' }} ~ {{ row.dueDate || '长期' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="成员" min-width="160">
+            <template #default="{ row }">
+              <el-tooltip v-if="(row.members || []).length" :content="(row.members || []).map((m: any) => m.displayName).join('、')">
+                <div class="avatar-stack">
+                  <el-avatar v-for="m in (row.members || []).slice(0, 4)" :key="m.userId" :size="22" class="stack-avatar">{{ m.displayName?.slice(0, 1) }}</el-avatar>
+                  <span v-if="(row.members || []).length > 4" class="more-count">+{{ (row.members || []).length - 4 }}</span>
+                </div>
+              </el-tooltip>
+              <span v-else class="dim">-</span>
+            </template>
+          </el-table-column>
+          <el-table-column width="80" align="center">
+            <template #default="{ row }">
+              <el-dropdown trigger="click" @command="(c: string) => onRowCommand(c, row)" @click.stop>
+                <el-icon class="row-more"><MoreFilled /></el-icon>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item v-if="canEdit" command="edit">编辑</el-dropdown-item>
+                    <el-dropdown-item v-if="row.isActive !== false" command="archive" :disabled="row.isTemplate">归档</el-dropdown-item>
+                    <el-dropdown-item v-else command="activate">激活</el-dropdown-item>
+                    <el-dropdown-item command="delete" :disabled="row.isTemplate" divided>删除</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+
+      <el-dialog v-model="createVisible" :title="fromTemplate ? '从模板新建项目' : '新建项目'" width="520px">
+        <el-form :model="form" label-width="90px">
+          <el-form-item label="项目标识" required>
+            <el-input v-model="form.identifier" placeholder="如 DEMO-004" />
+          </el-form-item>
+          <el-form-item label="项目名称" required>
+            <el-input v-model="form.name" />
+          </el-form-item>
+          <el-form-item label="甲方">
+            <el-input v-model="form.clientName" />
+          </el-form-item>
+          <el-form-item v-if="fromTemplate" label="源模板">
+            <el-select v-model="form.fromTemplateId" placeholder="选择模板项目" style="width: 100%">
+              <el-option v-for="p in templates" :key="p.id" :label="p.name" :value="p.id" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="开始日期">
+            <el-date-picker v-model="form.startDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          </el-form-item>
+          <el-form-item label="截止日期">
+            <el-date-picker v-model="form.dueDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="createVisible = false">取消</el-button>
+          <el-button type="primary" @click="doCreate">创建</el-button>
+        </template>
+      </el-dialog>
+
+      <el-dialog v-model="editVisible" title="编辑项目" width="520px">
+        <el-form :model="editForm" label-width="90px">
+          <el-form-item label="项目名称" required>
+            <el-input v-model="editForm.name" />
+          </el-form-item>
+          <el-form-item label="甲方">
+            <el-input v-model="editForm.clientName" />
+          </el-form-item>
+          <el-form-item label="状态">
+            <el-select v-model="editForm.statusId" style="width: 100%">
+              <el-option v-for="s in statusMap" :key="s.id" :label="s.name" :value="s.id" />
+            </el-select>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="editVisible = false">取消</el-button>
+          <el-button type="primary" @click="doUpdate">保存</el-button>
+        </template>
+      </el-dialog>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { projectApi, settingsApi } from '../../api'
 import { useUserStore } from '../../stores/user'
 import { useWorkspaceStore } from '../../stores/workspace'
+import OpSidebar from '../../components/common/OpSidebar.vue'
+import type { SidebarGroup } from '../../components/common/sidebar'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -159,24 +162,51 @@ const editForm = ref<any>({})
 
 const search = ref('')
 const statusFilter = ref<number>()
-const onlyFav = ref(false)
-const includeArchived = ref(false)
+const activeView = ref('active')
 const favs = ref<Set<number>>(new Set())
 
 const statusMap = ref<any[]>([])
 const phaseMap = ref<any[]>([])
 
+const isAdmin = computed(() => userStore.role === 'CompanyAdmin')
 const canAdd = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 const canEdit = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 
+const sidebarGroups = computed<SidebarGroup[]>(() => [{
+  children: [
+    { key: 'active', label: '活跃项目' },
+    { key: 'my', label: '我的项目' },
+    { key: 'favorites', label: '收藏项目' },
+    ...(isAdmin.value ? [{ key: 'archived', label: '已归档项目' }] : [])
+  ]
+}])
+
+function onSidebarSelect(key: string) {
+  activeView.value = key
+}
+
 const filteredProjects = computed(() => {
   let list = projects.value
+
+  // 视图过滤（对齐 OpenProject sidebar）
+  if (activeView.value === 'favorites') {
+    list = list.filter((p) => isFav(p.id))
+  } else if (activeView.value === 'my') {
+    const uid = userStore.userId
+    list = list.filter((p) => (p.members || []).some((m: any) => m.userId === uid))
+  } else if (activeView.value === 'archived') {
+    list = list.filter((p) => p.isActive === false)
+  } else {
+    // active: 只显示活跃项目
+    list = list.filter((p) => p.isActive !== false)
+  }
+
+  // 搜索/状态筛选
   if (search.value) {
     const q = search.value.toLowerCase()
     list = list.filter((p) => p.name.toLowerCase().includes(q) || (p.identifier || '').toLowerCase().includes(q) || (p.clientName || '').toLowerCase().includes(q))
   }
   if (statusFilter.value !== undefined) list = list.filter((p) => p.statusId === statusFilter.value)
-  if (onlyFav.value) list = list.filter((p) => isFav(p.id))
   return list
 })
 
@@ -197,8 +227,9 @@ function toggleFav(row: any) {
 
 async function load() {
   loading.value = true
+  const includeArchived = activeView.value === 'archived'
   const [ps, sts, phs] = await Promise.all([
-    projectApi.listProjects(includeArchived.value),
+    projectApi.listProjects(includeArchived),
     settingsApi.listProjectStatuses(),
     settingsApi.listLifecyclePhases()
   ])
@@ -206,7 +237,6 @@ async function load() {
   templates.value = ps.filter((p) => p.isTemplate)
   statusMap.value = sts
   phaseMap.value = phs
-  // 初始化收藏状态（从后端 ProjectDto.favorited 读取）
   favs.value = new Set(ps.filter((p: any) => p.favorited).map((p: any) => p.id))
   loading.value = false
 }
@@ -233,7 +263,7 @@ function onRowCommand(cmd: string, row: any) {
     editForm.value = { ...row }
     editVisible.value = true
   } else if (cmd === 'archive') {
-    ElMessageBox.confirm(`确认归档项目「${row.name}」？归档后默认列表不可见。`, '归档', { type: 'warning' }).then(async () => {
+    ElMessageBox.confirm(`确认归档项目「${row.name}」？归档后从活跃列表移除。`, '归档', { type: 'warning' }).then(async () => {
       await projectApi.archiveProject(row.id)
       ElMessage.success('已归档')
       load()
@@ -266,12 +296,13 @@ function openProject(row: any) {
   router.push(`/projects/${row.id}/overview`)
 }
 
-watch(includeArchived, () => load())
-
 onMounted(load)
 </script>
 
 <style scoped>
+.project-list-layout { display: flex; gap: 0; min-height: calc(100vh - 120px); }
+.project-list-content { flex: 1; min-width: 0; padding: 0 0 0 20px; }
+
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
 .fav-star { color: var(--op-gray-4); cursor: pointer; font-size: 16px; }

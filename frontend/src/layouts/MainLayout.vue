@@ -58,13 +58,7 @@
 
     <!-- 主体：项目模块侧栏 + 内容区 -->
     <div class="op-body">
-      <aside v-if="isInProject" class="op-project-menu">
-        <div class="menu-label">项目</div>
-        <router-link v-for="m in visibleProjectMenus" :key="m.name" :to="`/projects/${currentProjectId}/${m.name}`" class="pitem" :class="{ active: isProjectMenuActive(m.name) }">
-          <el-icon><component :is="m.icon" /></el-icon>
-          <span>{{ m.label }}</span>
-        </router-link>
-      </aside>
+      <OpSidebar v-if="isInProject" :groups="projectMenuGroups" :selected-key="activeProjectMenu" @select="onProjectMenuSelect" />
 
       <main class="op-main">
         <router-view />
@@ -80,6 +74,8 @@ import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 import { useProjectModulesStore } from '../stores/projectModules'
 import { projectApi } from '../api'
+import OpSidebar from '../components/common/OpSidebar.vue'
+import type { SidebarGroup } from '../components/common/sidebar'
 
 const store = useUserStore()
 const modulesStore = useProjectModulesStore()
@@ -118,6 +114,25 @@ const visibleProjectMenus = computed(() =>
   })
 )
 
+const projectMenuGroups = computed<SidebarGroup[]>(() => [{
+  header: '项目',
+  children: visibleProjectMenus.value.map((m) => ({
+    key: m.name,
+    label: m.label,
+    icon: m.icon,
+    route: `/projects/${currentProjectId.value}/${m.name}`
+  }))
+}])
+
+const activeProjectMenu = computed(() => {
+  const segs = route.path.split('/')
+  return segs[3] || 'overview'
+})
+
+function onProjectMenuSelect(key: string) {
+  router.push(`/projects/${currentProjectId.value}/${key}`)
+}
+
 const currentProjectId = computed(() => Number(route.params.id) || null)
 const isInProject = computed(() => route.params.id !== undefined)
 const projectOptions = computed(() => projects.value.map((p) => ({ id: p.id, identifier: p.identifier, name: p.name })))
@@ -126,13 +141,6 @@ function isGlobalActive(key: string) {
   if (key === 'projects') return route.path.startsWith('/projects') && !isInProject.value
   if (key === 'settings') return route.path.startsWith('/settings')
   return false
-}
-
-function isProjectMenuActive(name: string) {
-  const segments = route.path.split('/').filter(Boolean)
-  // /projects/:id/:module
-  if (segments[0] === 'projects' && segments[2]) return segments[2] === name
-  return name === 'overview'
 }
 
 function onProjectSwitch(val: string | undefined) {
@@ -214,27 +222,5 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 .caret { color: var(--op-gray-3); font-size: 12px; }
 
 .op-body { flex: 1; display: flex; overflow: hidden; }
-.op-project-menu {
-  width: 210px;
-  flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid var(--op-border);
-  padding: 12px 8px;
-  overflow-y: auto;
-}
-.menu-label { font-size: 12px; color: var(--op-gray-3); text-transform: uppercase; letter-spacing: .5px; padding: 4px 10px 8px; }
-.pitem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 4px;
-  color: var(--op-gray-2);
-  text-decoration: none;
-  font-size: 14px;
-  margin-bottom: 2px;
-}
-.pitem:hover { background: var(--op-main-lighter); color: var(--op-main); }
-.pitem.active { background: var(--op-main-light); color: var(--op-main-dark); font-weight: 600; }
 .op-main { flex: 1; overflow-y: auto; padding: 20px; }
 </style>

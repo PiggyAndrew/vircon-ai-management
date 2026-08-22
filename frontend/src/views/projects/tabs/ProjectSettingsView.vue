@@ -1,19 +1,7 @@
 <template>
   <div class="project-settings" v-loading="loading">
     <div class="settings-layout">
-      <!-- 左侧边栏（对齐 OpenProject Project settings sidebar） -->
-      <nav class="settings-sidebar">
-        <div class="sidebar-section-title">项目设置</div>
-        <div
-          v-for="item in sidebarItems"
-          :key="item.key"
-          class="sidebar-item"
-          :class="{ active: activeSection === item.key }"
-          @click="activeSection = item.key"
-        >
-          {{ item.label }}
-        </div>
-      </nav>
+      <OpSidebar :groups="sidebarGroups" :selected-key="activeSection" @select="activeSection = $event" />
 
       <!-- 右侧内容区 -->
       <div class="settings-content">
@@ -122,13 +110,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { projectApi, settingsApi } from '../../../api'
 import type { ProjectModuleDef } from '../../../api/http/settings'
 import { usePermissionStore } from '../../../stores/permission'
 import { useUserStore } from '../../../stores/user'
 import { useProjectModulesStore } from '../../../stores/projectModules'
+import OpSidebar from '../../../components/common/OpSidebar.vue'
+import type { SidebarGroup } from '../../../components/common/sidebar'
 
 const props = defineProps<{ projectId: number }>()
 
@@ -136,14 +126,16 @@ const perm = usePermissionStore()
 const userStore = useUserStore()
 const modulesStore = useProjectModulesStore()
 
-// 侧边栏项（对齐 OpenProject Project settings sidebar）
-const sidebarItems = [
-  { key: 'info', label: '信息' },
-  { key: 'modules', label: '模块' },
-  { key: 'versions', label: '版本' },
-  { key: 'categories', label: '类别' },
-  { key: 'types', label: '工作包类型' }
-]
+const sidebarGroups = computed<SidebarGroup[]>(() => [{
+  header: '项目设置',
+  children: [
+    { key: 'info', label: '信息' },
+    { key: 'modules', label: '模块' },
+    { key: 'versions', label: '版本' },
+    { key: 'categories', label: '类别' },
+    { key: 'types', label: '工作包类型' }
+  ]
+}])
 
 const activeSection = ref('info')
 const loading = ref(false)
@@ -269,39 +261,6 @@ onMounted(async () => {
   display: flex;
   gap: 0;
   min-height: 480px;
-}
-
-/* 左侧边栏（对齐 OpenProject settings sidebar 样式） */
-.settings-sidebar {
-  width: 200px;
-  flex-shrink: 0;
-  border-right: 1px solid var(--op-border);
-  padding: 16px 0;
-}
-.sidebar-section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--op-gray-3);
-  padding: 4px 20px 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.sidebar-item {
-  padding: 8px 20px;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--op-gray-1);
-  border-left: 3px solid transparent;
-  transition: background 0.15s, border-color 0.15s;
-}
-.sidebar-item:hover {
-  background: var(--op-bg-dark);
-}
-.sidebar-item.active {
-  background: var(--op-bg-dark);
-  border-left-color: var(--op-main);
-  color: var(--op-main);
-  font-weight: 500;
 }
 
 /* 右侧内容区 */

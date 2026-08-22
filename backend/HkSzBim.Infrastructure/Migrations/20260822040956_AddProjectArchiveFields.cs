@@ -22,7 +22,7 @@ namespace HkSzBim.Infrastructure.Migrations
                 table: "Projects",
                 type: "boolean",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: true);
         }
 
         /// <inheritdoc />
