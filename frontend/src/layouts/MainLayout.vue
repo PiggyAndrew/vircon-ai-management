@@ -111,12 +111,31 @@
         <!-- 分隔线（对齐 OpenProject .main-menu--projects-divider） -->
         <div class="op-sidebar--divider"></div>
 
-        <OpSidebar
-          :groups="projectMenuGroups"
-          :selected-key="activeProjectMenu"
-          searchable
-          @select="onProjectMenuSelect"
-        />
+        <!-- 全局导航菜单（对齐 OpenProject render_main_menu global_menu） -->
+        <nav class="op-sidebar--main-menu" aria-label="主导航">
+          <ul class="op-sidebar--main-menu-items">
+            <li v-for="item in globalMenuItems" :key="item.key" class="op-sidebar--main-menu-item">
+              <router-link
+                :to="item.route"
+                class="op-sidebar--main-menu-link"
+                :class="{ 'op-sidebar--main-menu-link_active': isGlobalMenuActive(item.key) }"
+              >
+                <el-icon class="op-sidebar--main-menu-icon"><component :is="item.icon" /></el-icon>
+                <span class="op-sidebar--main-menu-title">{{ item.label }}</span>
+              </router-link>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- 侧边栏子菜单内容（对齐 OpenProject #sidebar） -->
+        <div class="op-sidebar--submenu">
+          <OpSidebar
+            :groups="projectMenuGroups"
+            :selected-key="activeProjectMenu"
+            searchable
+            @select="onProjectMenuSelect"
+          />
+        </div>
       </aside>
 
       <!-- 侧边栏展开按钮（对齐 OpenProject #menu-toggle--expand-button） -->
@@ -164,6 +183,21 @@ const roleName = computed(() => roleNames[store.role] || store.role)
 const projects = ref<any[]>([])
 const searchText = ref('')
 const sidebarExpanded = ref(true)
+
+const globalMenuItems = [
+  { key: 'home', label: '首页', icon: 'HomeFilled', route: '/' },
+  { key: 'my_page', label: '我的页面', icon: 'User', route: '/my/page' },
+  { key: 'projects', label: '项目', icon: 'Folder', route: '/projects' },
+  { key: 'activity', label: '动态', icon: 'Clock', route: '/activity' },
+  { key: 'work_packages', label: '工作包', icon: 'List', route: '/work_packages' },
+  { key: 'news', label: '新闻', icon: 'Bell', route: '/news' }
+]
+
+function isGlobalMenuActive(key: string): boolean {
+  if (key === 'projects') return route.path.startsWith('/projects')
+  if (key === 'home') return route.path === '/'
+  return false
+}
 
 const projectMenus = [
   { name: 'overview', label: '概览', icon: 'HomeFilled', core: true },
@@ -413,6 +447,7 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   display: flex;
   flex-direction: column;
   height: calc(100vh - var(--header-height, 55px));
+  padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
 }
 
 /* 顶部容器（对齐 OpenProject .main-menu--top-container） */
@@ -505,6 +540,70 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   background: var(--borderColor-neutral-muted, #EAEAEA);
   margin: 0.875rem 0;
   height: 1px;
+}
+
+/* 全局导航菜单（对齐 OpenProject render_main_menu） */
+.op-sidebar--main-menu {
+  flex-shrink: 0;
+}
+.op-sidebar--main-menu-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.op-sidebar--main-menu-item {
+  margin-bottom: 2px;
+}
+.op-sidebar--main-menu-link {
+  display: flex;
+  align-items: center;
+  color: var(--main-menu-font-color, #333);
+  padding: 0 var(--main-menu-x-spacing, 12px);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium, 4px);
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: var(--main-menu-font-size, 14px);
+  font-family: var(--body-font-family, inherit);
+  font-weight: normal;
+  height: var(--main-menu-item-height, 36px);
+  line-height: var(--main-menu-item-height, 36px);
+}
+.op-sidebar--main-menu-link:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-font-color, #333);
+}
+.op-sidebar--main-menu-link_active {
+  background: var(--main-menu-bg-selected-background, #175A8E);
+  color: var(--main-menu-selected-font-color, #fff);
+  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E);
+  padding-left: 8px;
+}
+.op-sidebar--main-menu-icon {
+  margin-right: var(--main-menu-x-spacing, 12px);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.op-sidebar--main-menu-title {
+  flex-grow: 1;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 30px;
+  text-decoration: none;
+}
+
+/* 侧边栏子菜单内容（对齐 OpenProject #sidebar） */
+.op-sidebar--submenu {
+  flex-grow: 1;
+  overflow: auto;
+  margin-top: 30px;
+  padding: 0 17px 0 17px;
 }
 
 /* 展开按钮（对齐 OpenProject #menu-toggle--expand-button） */
