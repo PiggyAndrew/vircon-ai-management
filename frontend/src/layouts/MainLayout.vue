@@ -1,18 +1,25 @@
 <template>
   <div class="op-app">
     <!-- 顶栏：严格复刻 OpenProject op-topbar -->
+    <!-- 顶栏：严格复刻 OpenProject topbar 三段结构 -->
     <header class="op-topbar">
-      <!-- 左侧：华夫格 + Logo（OpenProject: render_top_menu_left = waffle + logo） -->
-      <div class="op-topbar--left">
-        <button class="op-app-menu--item-action op-app-menu--waffle" title="模块菜单">
-          <el-icon :size="18"><Grid /></el-icon>
-        </button>
-        <router-link to="/projects" class="op-logo--link">
-          <span class="op-logo--text">港深 BIM</span>
-        </router-link>
-      </div>
+      <!-- 左侧：render_top_menu_left → <ul class="op-app-menu op-app-menu--left"> -->
+      <ul class="op-app-menu op-app-menu--left">
+        <!-- render_module_top_menu_node → 华夫格 -->
+        <li class="op-app-menu--item">
+          <button class="op-app-menu--item-action op-app-menu--waffle" title="模块菜单">
+            <el-icon :size="18"><Grid /></el-icon>
+          </button>
+        </li>
+        <!-- render_logo -->
+        <li class="op-app-menu--item">
+          <router-link to="/projects" class="op-logo--link">
+            <span class="op-logo--text">港深 BIM</span>
+          </router-link>
+        </li>
+      </ul>
 
-      <!-- 中间：全局搜索（OpenProject: render_top_menu_center） -->
+      <!-- 中间：render_top_menu_center → <div class="op-app-search"> -->
       <div class="op-app-search">
         <el-input
           v-model="searchText"
@@ -26,39 +33,37 @@
         </el-input>
       </div>
 
-      <!-- 右侧：操作图标（OpenProject: render_top_menu_right） -->
-      <div class="op-topbar--right">
-        <ul class="op-app-menu">
-          <li class="op-app-menu--item">
-            <button class="op-app-menu--item-action" title="快速添加">
-              <el-icon><Plus /></el-icon>
+      <!-- 右侧：render_top_menu_right → <ul class="op-app-menu op-app-menu--right"> -->
+      <ul class="op-app-menu op-app-menu--right">
+        <li class="op-app-menu--item">
+          <button class="op-app-menu--item-action" title="快速添加">
+            <el-icon><Plus /></el-icon>
+          </button>
+        </li>
+        <li class="op-app-menu--item">
+          <button class="op-app-menu--item-action" title="通知">
+            <el-icon><Bell /></el-icon>
+          </button>
+        </li>
+        <li class="op-app-menu--item">
+          <button class="op-app-menu--item-action" title="帮助">
+            <el-icon><QuestionFilled /></el-icon>
+          </button>
+        </li>
+        <li class="op-app-menu--item">
+          <el-dropdown trigger="click" @command="onUserCommand">
+            <button class="op-app-menu--item-action op-app-header--user-menu-button">
+              <el-avatar :size="28" class="op-top-menu-user-avatar">{{ store.displayName?.slice(0, 1) }}</el-avatar>
             </button>
-          </li>
-          <li class="op-app-menu--item">
-            <button class="op-app-menu--item-action" title="通知">
-              <el-icon><Bell /></el-icon>
-            </button>
-          </li>
-          <li class="op-app-menu--item">
-            <button class="op-app-menu--item-action" title="帮助">
-              <el-icon><QuestionFilled /></el-icon>
-            </button>
-          </li>
-          <li class="op-app-menu--item">
-            <el-dropdown trigger="click" @command="onUserCommand">
-              <button class="op-app-menu--item-action op-app-header--user-menu-button">
-                <el-avatar :size="28" class="op-top-menu-user-avatar">{{ store.displayName?.slice(0, 1) }}</el-avatar>
-              </button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item disabled>{{ roleName }}</el-dropdown-item>
-                  <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </li>
-        </ul>
-      </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item disabled>{{ roleName }}</el-dropdown-item>
+                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </li>
+      </ul>
     </header>
 
     <!-- 主体：对齐 OpenProject op-body 结构 -->
@@ -211,16 +216,18 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   z-index: 100;
 }
 
-/* 左侧：华夫格 + Logo（flex 布局） */
-.op-topbar--left {
+/* 左侧菜单（复刻 OpenProject .op-app-menu.op-app-menu--left） */
+.op-app-menu--left {
   display: flex;
   align-items: center;
-  padding: 0 16px 0 8px;
-  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
-/* Logo（左侧，紧邻华夫格） */
+/* Logo（复刻 OpenProject .op-logo--link） */
 .op-logo--link {
   display: flex;
   align-items: center;
@@ -233,22 +240,26 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   white-space: nowrap;
 }
 
-/* 中间：搜索（flex: 1 自动填充） */
+/* 中间搜索（复刻 OpenProject .op-app-search） */
 .op-app-search {
   flex: 1;
-  max-width: 480px;
+  display: flex;
+  justify-content: center;
   padding: 0 16px;
 }
 .op-app-search--input {
   width: 100%;
+  max-width: 400px;
 }
 
-/* 右侧：操作图标 */
-.op-topbar--right {
+/* 右侧菜单（复刻 OpenProject .op-app-menu.op-app-menu--right） */
+.op-app-menu--right {
   display: flex;
   align-items: center;
-  margin-left: auto;
-  padding-right: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  gap: 0;
   flex-shrink: 0;
 }
 
