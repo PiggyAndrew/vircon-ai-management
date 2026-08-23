@@ -174,7 +174,7 @@ const canEdit = computed(() => userStore.role === 'CompanyAdmin' || userStore.ro
 
 const sidebarGroups = computed<SidebarGroup[]>(() => [
   {
-    // 顶级：无 header，直接显示
+    // 顶级：无 header，直接显示（对齐 OP ProjectQueries::Static）
     children: [
       { key: 'active', label: '活跃项目', icon: 'FolderOpened' },
       { key: 'my', label: '我的项目', icon: 'User' },
@@ -183,7 +183,7 @@ const sidebarGroups = computed<SidebarGroup[]>(() => [
     ]
   },
   {
-    // 嵌套组：我的列表
+    // 嵌套组：我的列表（对齐 OP projects.lists.my_lists）
     header: '我的列表',
     children: [
       { key: 'my_recent', label: '最近查看' },
@@ -191,10 +191,19 @@ const sidebarGroups = computed<SidebarGroup[]>(() => [
     ]
   },
   {
-    // 嵌套组：共享
+    // 嵌套组：共享（对齐 OP projects.lists.shared）
     header: '共享',
     children: [
       { key: 'shared_with_me', label: '与我共享' }
+    ]
+  },
+  {
+    // 嵌套组：状态（对齐 OP activerecord.attributes.project.status_code）
+    header: '状态',
+    children: [
+      { key: 'on_track', label: '正常' },
+      { key: 'off_track', label: '偏离' },
+      { key: 'at_risk', label: '风险' }
     ]
   }
 ])
@@ -214,6 +223,15 @@ const filteredProjects = computed(() => {
     list = list.filter((p) => (p.members || []).some((m: any) => m.userId === uid))
   } else if (activeView.value === 'archived') {
     list = list.filter((p) => p.isActive === false)
+  } else if (activeView.value === 'on_track') {
+    // 正常：状态为"进行中"（StatusId=2）
+    list = list.filter((p) => p.statusId === 2)
+  } else if (activeView.value === 'off_track') {
+    // 偏离：状态为"已暂停"（StatusId=3）
+    list = list.filter((p) => p.statusId === 3)
+  } else if (activeView.value === 'at_risk') {
+    // 风险：状态为"已关闭"（StatusId=5）
+    list = list.filter((p) => p.statusId === 5)
   } else {
     // active: 只显示活跃项目
     list = list.filter((p) => p.isActive !== false)
