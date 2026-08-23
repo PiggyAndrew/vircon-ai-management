@@ -36,6 +36,42 @@
   --op-text-muted: #878787;
   --op-text-invert: #fff;
 
+  /* ===== OpenProject 主菜单变量（对齐 _variable_defaults.scss） ===== */
+  --body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --body-font-size: 14px;
+  --body-font-color: #333333;
+  --body-background: #FFFFFF;
+
+  --main-menu-width: 280px;
+  --main-menu-x-spacing: 12px;
+  --main-menu-folded-width: 0px;
+  --main-menu-border-color: #EAEAEA;
+  --main-menu-border-width: 1px;
+  --main-menu-item-height: 36px;
+  --main-menu-bg-color: #FFFFFF;
+  --main-menu-bg-selected-background: #175A8E;
+  --main-menu-font-color: var(--body-font-color);
+  --main-menu-selected-font-color: var(--main-menu-font-color);
+  --main-menu-font-size: 14px;
+  --main-menu-hover-border-color: transparent;
+  --main-menu-bg-selected-border: transparent;
+  --main-menu-resizer-color: var(--main-menu-border-color);
+
+  --header-height: 55px;
+  --header-bg-color: #1A67A3;
+  --header-border-bottom-color: #155282;
+
+  --borderRadius-medium: 4px;
+  --base-text-weight-semibold: 600;
+  --base-text-weight-bold: 600;
+  --control-transparent-bgColor-hover: rgba(0, 0, 0, 0.04);
+  --control-transparent-bgColor-selected: rgba(0, 0, 0, 0.04);
+  --borderColor-muted: #ddd;
+
+  --primary-button-color: #1F883D;
+  --primary-button-color--major1: #197032;
+  --font-color-on-primary: #FFFFFF;
+
   /* Element Plus 主色覆盖 */
   --el-color-primary: #1a67a3;
   --el-color-primary-light-3: #4a86b6;

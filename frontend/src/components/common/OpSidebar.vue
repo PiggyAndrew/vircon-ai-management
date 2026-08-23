@@ -2,13 +2,16 @@
   <div class="op-submenu" data-test-selector="op-submenu">
     <!-- 搜索栏（复刻 .op-submenu--search，sticky at top） -->
     <div v-if="searchable" class="op-submenu--search">
-      <input
-        v-model="filterText"
-        class="op-submenu--search-input"
-        type="text"
-        placeholder="按名称搜索"
-        aria-label="搜索"
-      />
+      <div class="op-submenu--search-input-wrapper">
+        <el-icon class="op-submenu--search-icon"><Search /></el-icon>
+        <input
+          v-model="filterText"
+          class="op-submenu--search-input"
+          type="text"
+          placeholder="按名称搜索"
+          aria-label="搜索"
+        />
+      </div>
       <div v-if="filterText && filteredCount === 0" class="op-submenu--search-no-results">
         没有找到结果
       </div>
@@ -198,28 +201,46 @@ function resolveRouterLink(_route: string) {
   row-gap: 16px;
 }
 
+.op-submenu--search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.op-submenu--search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--main-menu-font-color, #333);
+  opacity: 0.5;
+  font-size: 14px;
+  pointer-events: none;
+}
+
 .op-submenu--search-input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--borderColor-muted, #ddd);
-  border-radius: var(--borderRadius-medium, 4px);
-  background: var(--main-menu-bg-color, #fff);
+  height: 35px;
+  padding: 0 30px 0 10px;
+  border: 1px solid rgba(231, 231, 231, 0.15);
+  border-radius: 3px;
+  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.15);
+  background-color: rgba(0, 0, 0, 0.15);
   color: var(--main-menu-font-color, #333);
   font-size: 14px;
   outline: none;
 }
 .op-submenu--search-input::placeholder {
-  color: color-mix(in srgb, var(--main-menu-font-color, #333) 80%, white);
+  color: var(--main-menu-font-color, #333);
+  opacity: 0.5;
 }
 .op-submenu--search-input:focus {
-  border-color: var(--op-main, #1a6fb5);
+  border-color: var(--op-main, #1a67a3);
 }
 
 .op-submenu--search-no-results {
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--op-gray-3, #999);
-  text-align: center;
+  padding: 15px 15px 0;
+  font-size: 14px;
+  color: var(--main-menu-font-color, #333);
+  white-space: normal;
 }
 
 /* ===== 主体（复刻 .op-submenu--body） ===== */
@@ -240,7 +261,7 @@ function resolveRouterLink(_route: string) {
 
 /* ===== 菜单项（复刻 .op-submenu--item） ===== */
 .op-submenu--item {
-  margin-bottom: 2px;
+  margin-bottom: 2px !important;
 }
 
 /* ===== 菜单链接（复刻 .op-submenu--item-action） ===== */
@@ -248,30 +269,43 @@ function resolveRouterLink(_route: string) {
   display: flex;
   align-items: center;
   color: var(--main-menu-font-color, #333);
-  padding: 8px 12px 8px 32px;
+  padding: 0 12px 0 32px;
   text-decoration: none;
   cursor: pointer;
   transition: background .12s, color .12s;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium, 4px);
   background: none;
   width: 100%;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--main-menu-font-size, 14px);
+  font-family: var(--body-font-family, inherit);
+  font-weight: normal;
+  height: var(--main-menu-item-height, 36px);
+  line-height: var(--main-menu-item-height, 36px);
 }
 .op-submenu--item-action:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
   color: var(--main-menu-font-color, #333);
-}
-.op-submenu--item-action_selected {
-  background: var(--main-menu-bg-selected-background, #f0f5ff);
-  color: var(--main-menu-selected-font-color, #1a3a5c);
+  border-style: solid;
+  border-color: var(--main-menu-hover-border-color, transparent);
+  border-radius: var(--borderRadius-medium, 4px);
+  border-width: 1px 1px 1px 5px;
+  padding-left: 8px;
 }
 .op-submenu--item-action_active {
-  background: var(--main-menu-bg-selected-background, #f0f5ff);
-  color: var(--main-menu-selected-font-color, #1a3a5c);
+  background: var(--main-menu-bg-selected-background, #175A8E);
+  color: var(--main-menu-selected-font-color, #fff);
+  border: 1px solid var(--main-menu-bg-selected-border, transparent);
+  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E) !important;
+  border-radius: var(--borderRadius-medium, 4px);
+  padding-left: 8px;
 }
 .op-submenu--item-action_with_icon {
   padding-left: 12px;
+}
+.op-submenu--item-action_with_icon.op-submenu--item-action_active {
+  padding-left: 8px;
 }
 .op-submenu--item-action_disabled {
   opacity: 0.4;
@@ -280,7 +314,7 @@ function resolveRouterLink(_route: string) {
 
 /* ===== 图标（复刻 .op-submenu--item-icon） ===== */
 .op-submenu--item-icon {
-  margin-right: 12px;
+  margin-right: var(--main-menu-x-spacing, 12px);
   font-size: 16px;
   flex-shrink: 0;
 }
@@ -292,7 +326,7 @@ function resolveRouterLink(_route: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 30px;
+  line-height: var(--main-menu-item-height, 36px);
   text-decoration: none;
 }
 
@@ -317,7 +351,7 @@ function resolveRouterLink(_route: string) {
   color: var(--main-menu-font-color, #333);
   border: 1px solid transparent;
   border-radius: var(--borderRadius-medium, 4px);
-  padding: 8px 12px;
+  padding: 8px var(--main-menu-x-spacing, 12px);
   margin-top: 12px;
   margin-bottom: 2px;
   font-size: 12px;
@@ -328,7 +362,7 @@ function resolveRouterLink(_route: string) {
 .op-submenu--title:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
   color: var(--main-menu-font-color, #333);
-  border-color: var(--main-menu-hover-border-color, #ddd);
+  border-color: var(--main-menu-hover-border-color, transparent);
 }
 
 /* ===== 折叠箭头 ===== */
@@ -356,8 +390,8 @@ function resolveRouterLink(_route: string) {
   gap: 6px;
   width: 100%;
   padding: 8px 16px;
-  background: var(--op-main, #1a6fb5);
-  color: #fff;
+  background: var(--primary-button-color, #1F883D);
+  color: var(--font-color-on-primary, #fff);
   border: none;
   border-radius: var(--borderRadius-medium, 4px);
   font-size: 14px;
@@ -366,7 +400,7 @@ function resolveRouterLink(_route: string) {
   transition: background .12s;
 }
 .op-submenu--footer-action:hover {
-  background: var(--op-main-dark, #145a96);
-  color: #fff;
+  background: var(--primary-button-color--major1, #197032);
+  color: var(--font-color-on-primary, #fff);
 }
 </style>

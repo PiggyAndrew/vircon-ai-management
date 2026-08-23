@@ -212,11 +212,11 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 
 /* ===== 顶栏（复刻 OpenProject .op-topbar） ===== */
 .op-topbar {
-  height: 52px;
+  height: var(--header-height, 55px);
   display: flex;
   align-items: center;
-  background: var(--op-topbar-bg, #fff);
-  border-bottom: 1px solid var(--op-border);
+  background: var(--header-bg-color, #1A67A3);
+  border-bottom: var(--header-border-bottom-width, 0) solid var(--header-border-bottom-color, #155282);
   flex-shrink: 0;
   z-index: 100;
 }
@@ -241,7 +241,7 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 .op-logo--text {
   font-size: 18px;
   font-weight: 700;
-  color: var(--op-main-dark, #1a3a5c);
+  color: var(--header-item-font-color, #FFFFFF);
   white-space: nowrap;
 }
 
@@ -255,6 +255,34 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 .op-app-search--input {
   width: 100%;
   max-width: 400px;
+  --el-input-bg-color: rgba(255, 255, 255, 0.15);
+  --el-input-border-color: transparent;
+  --el-input-text-color: #FFFFFF;
+  --el-input-placeholder-color: rgba(255, 255, 255, 0.7);
+  --el-input-hover-border-color: rgba(255, 255, 255, 0.3);
+  --el-input-focus-border-color: rgba(255, 255, 255, 0.5);
+}
+.op-app-search--input :deep(.el-input__wrapper) {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: transparent;
+  box-shadow: none;
+}
+.op-app-search--input :deep(.el-input__wrapper:hover) {
+  background: rgba(255, 255, 255, 0.2);
+}
+.op-app-search--input :deep(.el-input__wrapper.is-focus) {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+.op-app-search--input :deep(.el-input__inner) {
+  color: #FFFFFF;
+}
+.op-app-search--input :deep(.el-input__inner::placeholder) {
+  color: rgba(255, 255, 255, 0.7);
+}
+.op-app-search--input :deep(.el-input__prefix .el-icon) {
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* 右侧菜单（复刻 OpenProject .op-app-menu.op-app-menu--right） */
@@ -292,13 +320,13 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   border: 1px solid transparent;
   border-radius: var(--borderRadius-medium, 4px);
   background: transparent;
-  color: var(--op-gray-2, #575757);
+  color: var(--header-item-font-color, #FFFFFF);
   cursor: pointer;
   transition: background .12s, color .12s;
 }
 .op-app-menu--item-action:hover {
-  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
-  color: var(--op-main, #1a6fb5);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--header-item-font-hover-color, #FFFFFF);
 }
 
 /* 华夫格按钮 */
@@ -309,7 +337,7 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 
 /* 用户头像 */
 .op-top-menu-user-avatar {
-  background: var(--op-main, #1a6fb5);
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
 .op-app-header--user-menu-button {
@@ -335,17 +363,20 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 
 /* 侧边栏 */
 .op-sidebar {
-  width: 220px;
+  width: var(--main-menu-width, 280px);
+  min-width: var(--main-menu-width, 280px);
   flex-shrink: 0;
-  border-right: 1px solid var(--op-border);
-  background: var(--op-bg-main, #fff);
+  border-right: var(--main-menu-border-width, 1px) solid var(--main-menu-border-color, #EAEAEA);
+  background: var(--main-menu-bg-color, #fff);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
 .op-sidebar--project-select {
-  padding: 12px 16px 8px;
-  border-bottom: 1px solid var(--op-border);
+  padding: 0 var(--main-menu-x-spacing, 12px);
+  padding-top: calc(var(--main-menu-x-spacing, 12px) * 1.5);
+  padding-bottom: var(--main-menu-x-spacing, 12px);
+  border-bottom: 1px solid var(--main-menu-border-color, #EAEAEA);
 }
 .op-sidebar--project-switcher {
   width: 100%;
