@@ -71,6 +71,15 @@
       <aside v-if="isInProject" class="op-sidebar">
         <!-- 顶部容器（对齐 OpenProject .main-menu--top-container） -->
         <div class="op-sidebar--top-container">
+          <!-- 返回按钮 -->
+          <button
+            class="op-sidebar--back"
+            title="返回项目列表"
+            @click="router.push('/projects')"
+          >
+            <el-icon><ArrowLeft /></el-icon>
+          </button>
+
           <!-- 项目选择器（对齐 OpenProject Header::ProjectSelectComponent） -->
           <div class="op-sidebar--project-select">
             <el-dropdown trigger="click" @command="onProjectSwitch" placement="bottom-start">
@@ -417,6 +426,24 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* 返回按钮 */
+.op-sidebar--back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--borderRadius-medium, 4px);
+  background: transparent;
+  color: var(--main-menu-font-color, #333);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.op-sidebar--back:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
 /* 项目选择器触发按钮（对齐 OpenProject .op-project-select--trigger-button） */
