@@ -126,16 +126,18 @@ const perm = usePermissionStore()
 const userStore = useUserStore()
 const modulesStore = useProjectModulesStore()
 
-const sidebarGroups = computed<SidebarGroup[]>(() => [{
-  header: '项目设置',
-  children: [
-    { key: 'info', label: '信息' },
-    { key: 'modules', label: '模块' },
-    { key: 'versions', label: '版本' },
-    { key: 'categories', label: '类别' },
-    { key: 'types', label: '工作包类型' }
-  ]
-}])
+const sidebarGroups = computed<SidebarGroup[]>(() => [
+  {
+    // 全顶级菜单（无 header，对齐 OpenProject 项目设置）
+    children: [
+      { key: 'info', label: '信息', icon: 'Document' },
+      { key: 'modules', label: '模块', icon: 'Grid' },
+      { key: 'versions', label: '版本', icon: 'Tag' },
+      { key: 'categories', label: '类别', icon: 'Files' },
+      { key: 'types', label: '工作包类型', icon: 'Menu' }
+    ]
+  }
+])
 
 const activeSection = ref('info')
 const loading = ref(false)

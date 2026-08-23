@@ -172,14 +172,32 @@ const isAdmin = computed(() => userStore.role === 'CompanyAdmin')
 const canAdd = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 const canEdit = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 
-const sidebarGroups = computed<SidebarGroup[]>(() => [{
-  children: [
-    { key: 'active', label: '活跃项目' },
-    { key: 'my', label: '我的项目' },
-    { key: 'favorites', label: '收藏项目' },
-    ...(isAdmin.value ? [{ key: 'archived', label: '已归档项目' }] : [])
-  ]
-}])
+const sidebarGroups = computed<SidebarGroup[]>(() => [
+  {
+    // 顶级：无 header，直接显示
+    children: [
+      { key: 'active', label: '活跃项目', icon: 'FolderOpened' },
+      { key: 'my', label: '我的项目', icon: 'User' },
+      { key: 'favorites', label: '收藏项目', icon: 'StarFilled' },
+      ...(isAdmin.value ? [{ key: 'archived', label: '已归档项目', icon: 'Box' }] : [])
+    ]
+  },
+  {
+    // 嵌套组：我的列表
+    header: '我的列表',
+    children: [
+      { key: 'my_recent', label: '最近查看' },
+      { key: 'my_created', label: '我创建的' }
+    ]
+  },
+  {
+    // 嵌套组：共享
+    header: '共享',
+    children: [
+      { key: 'shared_with_me', label: '与我共享' }
+    ]
+  }
+])
 
 function onSidebarSelect(key: string) {
   activeView.value = key
