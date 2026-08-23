@@ -2,35 +2,32 @@
   <div class="op-app">
     <!-- 顶栏：严格复刻 OpenProject op-topbar -->
     <header class="op-topbar">
-      <!-- 左侧：华夫格（模块菜单） -->
+      <!-- 左侧：华夫格 + Logo（OpenProject: render_top_menu_left = waffle + logo） -->
       <div class="op-topbar--left">
         <button class="op-app-menu--item-action op-app-menu--waffle" title="模块菜单">
           <el-icon :size="18"><Grid /></el-icon>
         </button>
-      </div>
-
-      <!-- 居中 Logo（绝对定位居中，复刻 OpenProject） -->
-      <div class="op-topbar--logo">
         <router-link to="/projects" class="op-logo--link">
           <span class="op-logo--text">港深 BIM</span>
         </router-link>
       </div>
 
-      <!-- 右侧：搜索 + 操作图标 -->
-      <div class="op-topbar--right">
-        <div class="op-app-search">
-          <el-input
-            v-model="searchText"
-            placeholder="搜索工作包…"
-            clearable
-            size="small"
-            class="op-app-search--input"
-            @keyup.enter="onSearch"
-          >
-            <template #prefix><el-icon><Search /></el-icon></template>
-          </el-input>
-        </div>
+      <!-- 中间：全局搜索（OpenProject: render_top_menu_center） -->
+      <div class="op-app-search">
+        <el-input
+          v-model="searchText"
+          placeholder="搜索工作包…"
+          clearable
+          size="small"
+          class="op-app-search--input"
+          @keyup.enter="onSearch"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+      </div>
 
+      <!-- 右侧：操作图标（OpenProject: render_top_menu_right） -->
+      <div class="op-topbar--right">
         <ul class="op-app-menu">
           <li class="op-app-menu--item">
             <button class="op-app-menu--item-action" title="快速添加">
@@ -212,24 +209,18 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   border-bottom: 1px solid var(--op-border);
   flex-shrink: 0;
   z-index: 100;
-  position: relative;
 }
 
-/* 左侧：华夫格按钮 */
+/* 左侧：华夫格 + Logo（flex 布局） */
 .op-topbar--left {
   display: flex;
   align-items: center;
-  padding: 0 8px;
-  z-index: 1;
+  padding: 0 16px 0 8px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
-/* 居中 Logo（绝对定位，视觉居中） */
-.op-topbar--logo {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-}
+/* Logo（左侧，紧邻华夫格） */
 .op-logo--link {
   display: flex;
   align-items: center;
@@ -242,21 +233,23 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   white-space: nowrap;
 }
 
-/* 右侧区域：搜索 + 图标菜单 */
+/* 中间：搜索（flex: 1 自动填充） */
+.op-app-search {
+  flex: 1;
+  max-width: 480px;
+  padding: 0 16px;
+}
+.op-app-search--input {
+  width: 100%;
+}
+
+/* 右侧：操作图标 */
 .op-topbar--right {
   display: flex;
   align-items: center;
   margin-left: auto;
-  gap: 8px;
   padding-right: 8px;
-}
-
-/* 搜索（复刻 OpenProject .op-app-search） */
-.op-app-search {
-  width: 280px;
-}
-.op-app-search--input {
-  width: 100%;
+  flex-shrink: 0;
 }
 
 /* 菜单列表（复刻 OpenProject .op-app-menu） */
