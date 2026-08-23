@@ -1,9 +1,9 @@
 /**
- * 侧边栏菜单数据模型（对齐 OpenProject SubmenuComponent）
+ * 侧边栏菜单数据模型（严格复刻 OpenProject SubmenuComponent）
  *
  * 结构：SidebarGroup[] → SidebarItem[]
- * - 无 header 的 group → 顶级菜单项（如"活跃项目"）
- * - 有 header 的 group → 可折叠分组（如"我的列表"、"共享"）
+ * - 无 header 的 group → 顶级菜单项
+ * - 有 header 的 group → 可折叠分组
  */
 import type { Component } from 'vue'
 
@@ -22,8 +22,6 @@ export interface SidebarItem {
   favorited?: boolean
   /** 禁用 */
   disabled?: boolean
-  /** 子菜单项（保留，当前未使用） */
-  children?: SidebarItem[]
 }
 
 export interface SidebarGroup {
@@ -31,4 +29,11 @@ export interface SidebarGroup {
   header?: string
   /** 菜单项列表 */
   children: SidebarItem[]
+}
+
+export interface SidebarFooter {
+  /** 按钮文本 */
+  label: string
+  /** 路由路径 */
+  route: string
 }

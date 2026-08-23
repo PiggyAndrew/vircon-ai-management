@@ -1,61 +1,137 @@
 <template>
-  <nav class="op-sidebar" data-test-selector="op-sidebar">
-    <!-- 无标题组：顶级菜单项 -->
-    <ul v-if="topLevelItems.length" class="op-sidebar--items">
-      <li v-for="item in topLevelItems" :key="item.key" class="op-sidebar--item">
-        <component
-          :is="item.route ? resolveRouterLink(item.route) : 'span'"
-          v-bind="item.route ? { to: item.route } : {}"
-          class="op-sidebar--item-action"
-          :class="{ selected: isSelected(item), disabled: item.disabled }"
-          @click="!item.route && $emit('select', item.key)"
-        >
-          <el-icon v-if="item.icon" class="op-sidebar--item-icon"><component :is="item.icon" /></el-icon>
-          <span class="op-sidebar--item-title">{{ item.label }}</span>
-          <el-icon v-if="item.favorited" class="op-sidebar--item-star"><StarFilled /></el-icon>
-          <el-badge v-if="item.badge && item.badge > 0" :value="item.badge" :max="99" class="op-sidebar--item-badge" />
-        </component>
-      </li>
-    </ul>
+  <div class="op-submenu" data-test-selector="op-submenu">
+    <!-- 搜索栏（复刻 .op-submenu--search，sticky at top） -->
+    <div v-if="searchable" class="op-submenu--search">
+      <input
+        v-model="filterText"
+        class="op-submenu--search-input"
+        type="text"
+        placeholder="按名称搜索"
+        aria-label="搜索"
+      />
+      <div v-if="filterText && filteredCount === 0" class="op-submenu--search-no-results">
+        没有找到结果
+      </div>
+    </div>
 
-    <!-- 有标题组：可折叠分组 -->
-    <div v-for="group in nestedGroups" :key="group.header" class="op-sidebar--group">
-      <button class="op-sidebar--group-title" type="button" @click="toggleGroup(group.header!)">
-        {{ group.header }}
-        <el-icon class="op-sidebar--group-arrow" :class="{ collapsed: collapsedGroups.has(group.header!) }">
-          <ArrowUp />
-        </el-icon>
-      </button>
-      <ul v-show="!collapsedGroups.has(group.header!)" class="op-sidebar--items nested">
-        <li v-for="item in group.children" :key="item.key" class="op-sidebar--item">
+    <!-- 主体（复刻 .op-submenu--body，flex-grow + overflow auto） -->
+    <div class="op-submenu--body">
+      <!-- 顶级菜单项（无 header 的 group → .op-submenu--items） -->
+      <ul v-if="topLevelItems.length" class="op-submenu--items">
+        <li
+          v-for="item in topLevelItems"
+          :key="item.key"
+          class="op-submenu--item"
+        >
           <component
             :is="item.route ? resolveRouterLink(item.route) : 'span'"
             v-bind="item.route ? { to: item.route } : {}"
-            class="op-sidebar--item-action"
-            :class="{ selected: isSelected(item), disabled: item.disabled }"
+            class="op-submenu--item-action"
+            :class="{
+              'op-submenu--item-action_active': isSelected(item),
+              'op-submenu--item-action_with_icon': !!item.icon,
+              'op-submenu--item-action_disabled': item.disabled
+            }"
             @click="!item.route && $emit('select', item.key)"
           >
-            <el-icon v-if="item.icon" class="op-sidebar--item-icon"><component :is="item.icon" /></el-icon>
-            <span class="op-sidebar--item-title">{{ item.label }}</span>
-            <el-icon v-if="item.favorited" class="op-sidebar--item-star"><StarFilled /></el-icon>
-            <el-badge v-if="item.badge && item.badge > 0" :value="item.badge" :max="99" class="op-sidebar--item-badge" />
+            <el-icon v-if="item.icon" class="op-submenu--item-icon">
+              <component :is="item.icon" />
+            </el-icon>
+            <span class="op-submenu--item-title">{{ item.label }}</span>
+            <el-icon v-if="item.favorited" class="op-submenu--item-mark">
+              <StarFilled />
+            </el-icon>
+            <el-badge
+              v-if="item.badge && item.badge > 0"
+              :value="item.badge"
+              :max="99"
+              class="op-submenu--item-count"
+            />
           </component>
         </li>
       </ul>
+
+      <!-- 可折叠分组（复刻 nested_sidebar_menu_items） -->
+      <div
+        v-for="group in nestedGroups"
+        :key="group.header"
+        class="op-submenu--group"
+      >
+        <button
+          class="op-submenu--title"
+          type="button"
+          @click="toggleGroup(group.header!)"
+        >
+          {{ group.header }}
+          <span
+            class="op-submenu--title-arrow"
+            :class="collapsedGroups.has(group.header!) ? 'icon-arrow-down1' : 'icon-arrow-up1'"
+          ></span>
+        </button>
+
+        <ul
+          v-show="!collapsedGroups.has(group.header!)"
+          class="op-submenu--items"
+        >
+          <li
+            v-for="item in group.children"
+            :key="item.key"
+            class="op-submenu--item"
+          >
+            <component
+              :is="item.route ? resolveRouterLink(item.route) : 'span'"
+              v-bind="item.route ? { to: item.route } : {}"
+              class="op-submenu--item-action"
+              :class="{
+                'op-submenu--item-action_active': isSelected(item),
+                'op-submenu--item-action_with_icon': !!item.icon,
+                'op-submenu--item-action_disabled': item.disabled
+              }"
+              @click="!item.route && $emit('select', item.key)"
+            >
+              <el-icon v-if="item.icon" class="op-submenu--item-icon">
+                <component :is="item.icon" />
+              </el-icon>
+              <span class="op-submenu--item-title">{{ item.label }}</span>
+              <el-icon v-if="item.favorited" class="op-submenu--item-mark">
+                <StarFilled />
+              </el-icon>
+              <el-badge
+                v-if="item.badge && item.badge > 0"
+                :value="item.badge"
+                :max="99"
+                class="op-submenu--item-count"
+              />
+            </component>
+          </li>
+        </ul>
+      </div>
     </div>
-  </nav>
+
+    <!-- 底部（复刻 .op-submenu--footer，创建按钮） -->
+    <div v-if="footer" class="op-submenu--footer">
+      <router-link :to="footer.route" class="op-submenu--footer-action">
+        <el-icon><Plus /></el-icon>
+        {{ footer.label }}
+      </router-link>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, markRaw } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { SidebarGroup, SidebarItem } from './sidebar'
+import type { SidebarGroup, SidebarItem, SidebarFooter } from './sidebar'
 
 const props = defineProps<{
   /** 菜单分组数据 */
   groups: SidebarGroup[]
   /** 当前选中项的 key（由父组件根据路由计算） */
   selectedKey?: string
+  /** 是否显示搜索栏 */
+  searchable?: boolean
+  /** 底部按钮（可选） */
+  footer?: SidebarFooter
 }>()
 
 defineEmits<{
@@ -63,16 +139,27 @@ defineEmits<{
 }>()
 
 const collapsedGroups = ref<Set<string>>(new Set())
+const filterText = ref('')
 
+/** 顶级菜单项（无 header 的 group） */
 const topLevelItems = computed(() =>
   props.groups
     .filter((g) => !g.header)
     .flatMap((g) => g.children)
 )
 
+/** 可折叠分组（有 header 的 group） */
 const nestedGroups = computed(() =>
   props.groups.filter((g) => g.header && g.children.length > 0)
 )
+
+/** 过滤后的项数（用于搜索无结果提示） */
+const filteredCount = computed(() => {
+  if (!filterText.value) return 1
+  const q = filterText.value.toLowerCase()
+  const allItems = [...topLevelItems.value, ...nestedGroups.value.flatMap((g) => g.children)]
+  return allItems.filter((item) => item.label.toLowerCase().includes(q)).length
+})
 
 function isSelected(item: SidebarItem): boolean {
   if (props.selectedKey !== undefined) return item.key === props.selectedKey
@@ -84,27 +171,84 @@ function toggleGroup(header: string) {
   else collapsedGroups.value.add(header)
 }
 
-/** 动态生成 RouterLink 组件（避免 template 中无法直接使用） */
+/** 动态生成 RouterLink 组件 */
 function resolveRouterLink(_route: string) {
   return markRaw(RouterLink)
 }
 </script>
 
 <style scoped>
-.op-sidebar { padding: 16px 0; overflow-y: auto; }
+/* ===== 根容器（复刻 OpenProject .op-submenu） ===== */
+.op-submenu {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 
-.op-sidebar--items { list-style: none; margin: 0; padding: 0; }
-.op-sidebar--items.nested { margin-bottom: 8px; }
+/* ===== 搜索栏（复刻 .op-submenu--search） ===== */
+.op-submenu--search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--main-menu-bg-color, #fff);
+  padding: 4px 0;
+  color: var(--main-menu-font-color, #333);
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+}
 
-.op-sidebar--item { margin: 0; }
+.op-submenu--search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--borderColor-muted, #ddd);
+  border-radius: var(--borderRadius-medium, 4px);
+  background: var(--main-menu-bg-color, #fff);
+  color: var(--main-menu-font-color, #333);
+  font-size: 14px;
+  outline: none;
+}
+.op-submenu--search-input::placeholder {
+  color: color-mix(in srgb, var(--main-menu-font-color, #333) 80%, white);
+}
+.op-submenu--search-input:focus {
+  border-color: var(--op-main, #1a6fb5);
+}
 
-.op-sidebar--item-action {
+.op-submenu--search-no-results {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--op-gray-3, #999);
+  text-align: center;
+}
+
+/* ===== 主体（复刻 .op-submenu--body） ===== */
+.op-submenu--body {
+  flex-grow: 1;
+  overflow: auto;
+}
+.op-submenu--body:only-child {
+  padding-bottom: 10px;
+}
+
+/* ===== 菜单列表（复刻 .op-submenu--items） ===== */
+.op-submenu--items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== 菜单项（复刻 .op-submenu--item） ===== */
+.op-submenu--item {
+  margin-bottom: 2px;
+}
+
+/* ===== 菜单链接（复刻 .op-submenu--item-action） ===== */
+.op-submenu--item-action {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 20px;
-  font-size: 14px;
-  color: var(--op-gray-2);
+  color: var(--main-menu-font-color, #333);
+  padding: 8px 12px 8px 32px;
   text-decoration: none;
   cursor: pointer;
   transition: background .12s, color .12s;
@@ -112,33 +256,117 @@ function resolveRouterLink(_route: string) {
   background: none;
   width: 100%;
   text-align: left;
+  font-size: 14px;
 }
-.op-sidebar--item-action:hover { background: var(--op-main-lighter); color: var(--op-main); }
-.op-sidebar--item-action.selected { background: var(--op-main-light); color: var(--op-main-dark); font-weight: 600; border-right: 3px solid var(--op-main); }
-.op-sidebar--item-action.disabled { opacity: .4; pointer-events: none; }
+.op-submenu--item-action:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-font-color, #333);
+}
+.op-submenu--item-action_selected {
+  background: var(--main-menu-bg-selected-background, #f0f5ff);
+  color: var(--main-menu-selected-font-color, #1a3a5c);
+}
+.op-submenu--item-action_active {
+  background: var(--main-menu-bg-selected-background, #f0f5ff);
+  color: var(--main-menu-selected-font-color, #1a3a5c);
+}
+.op-submenu--item-action_with_icon {
+  padding-left: 12px;
+}
+.op-submenu--item-action_disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
 
-.op-sidebar--item-icon { font-size: 16px; flex-shrink: 0; }
-.op-sidebar--item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.op-sidebar--item-star { color: #f5c518; font-size: 12px; flex-shrink: 0; }
-.op-sidebar--item-badge { margin-left: auto; }
+/* ===== 图标（复刻 .op-submenu--item-icon） ===== */
+.op-submenu--item-icon {
+  margin-right: 12px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
 
-.op-sidebar--group { margin-bottom: 4px; }
-.op-sidebar--group-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 6px 20px;
+/* ===== 标题（复刻 .op-submenu--item-title） ===== */
+.op-submenu--item-title {
+  flex-grow: 1;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 30px;
+  text-decoration: none;
+}
+
+/* ===== 收藏星标（复刻 .op-submenu--item-mark） ===== */
+.op-submenu--item-mark {
+  color: #f5c518;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--op-gray-3);
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  cursor: pointer;
-  border: none;
-  background: none;
+  flex-shrink: 0;
 }
-.op-sidebar--group-title:hover { color: var(--op-gray-2); }
-.op-sidebar--group-arrow { font-size: 12px; transition: transform .2s; }
-.op-sidebar--group-arrow.collapsed { transform: rotate(180deg); }
+
+/* ===== 徽章（复刻 .op-submenu--item-count） ===== */
+.op-submenu--item-count {
+  margin-left: auto;
+}
+
+/* ===== 可折叠分组标题（复刻 .op-submenu--title） ===== */
+.op-submenu--title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  color: var(--main-menu-font-color, #333);
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium, 4px);
+  padding: 8px 12px;
+  margin-top: 12px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  cursor: pointer;
+  width: 100%;
+  font-weight: var(--base-text-weight-semibold, 600);
+}
+.op-submenu--title:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-font-color, #333);
+  border-color: var(--main-menu-hover-border-color, #ddd);
+}
+
+/* ===== 折叠箭头 ===== */
+.op-submenu--title-arrow {
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.op-submenu--title-arrow.icon-arrow-down1 {
+  transform: rotate(0deg);
+}
+.op-submenu--title-arrow.icon-arrow-up1 {
+  transform: rotate(0deg);
+}
+
+/* ===== 底部（复刻 .op-submenu--footer） ===== */
+.op-submenu--footer {
+  display: grid;
+  text-align: center;
+  padding: 1rem;
+}
+.op-submenu--footer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 16px;
+  background: var(--op-main, #1a6fb5);
+  color: #fff;
+  border: none;
+  border-radius: var(--borderRadius-medium, 4px);
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .12s;
+}
+.op-submenu--footer-action:hover {
+  background: var(--op-main-dark, #145a96);
+  color: #fff;
+}
 </style>

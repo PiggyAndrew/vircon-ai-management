@@ -86,7 +86,12 @@
             </el-option>
           </el-select>
         </div>
-        <OpSidebar :groups="projectMenuGroups" :selected-key="activeProjectMenu" @select="onProjectMenuSelect" />
+        <OpSidebar
+          :groups="projectMenuGroups"
+          :selected-key="activeProjectMenu"
+          searchable
+          @select="onProjectMenuSelect"
+        />
       </aside>
 
       <main id="content-wrapper" class="content-wrapper">
