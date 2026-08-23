@@ -210,8 +210,7 @@ function resolveRouterLink(_route: string) {
 .op-submenu--search-icon {
   position: absolute;
   left: 10px;
-  color: var(--main-menu-font-color, #333);
-  opacity: 0.5;
+  color: color-mix(in srgb, var(--main-menu-font-color, #333) 80%, white);
   font-size: 14px;
   pointer-events: none;
 }
@@ -220,17 +219,15 @@ function resolveRouterLink(_route: string) {
   width: 100%;
   height: 35px;
   padding: 0 30px 0 10px;
-  border: 1px solid rgba(231, 231, 231, 0.15);
+  border: 1px solid var(--borderColor-muted, #d1d1d1);
   border-radius: 3px;
-  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.15);
-  background-color: rgba(0, 0, 0, 0.15);
-  color: var(--main-menu-font-color, #333);
+  background-color: var(--main-menu-bg-color, #fff);
+  color: var(--main-menu-font-color, #333) !important;
   font-size: 14px;
   outline: none;
 }
 .op-submenu--search-input::placeholder {
-  color: var(--main-menu-font-color, #333);
-  opacity: 0.5;
+  color: color-mix(in srgb, var(--main-menu-font-color, #333) 80%, white);
 }
 .op-submenu--search-input:focus {
   border-color: var(--op-main, #1a67a3);
@@ -269,7 +266,7 @@ function resolveRouterLink(_route: string) {
   display: flex;
   align-items: center;
   color: var(--main-menu-font-color, #333);
-  padding: 0 12px 0 32px;
+  padding: 8px 12px 8px 32px;
   text-decoration: none;
   cursor: pointer;
   transition: background .12s, color .12s;
@@ -287,25 +284,17 @@ function resolveRouterLink(_route: string) {
 .op-submenu--item-action:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
   color: var(--main-menu-font-color, #333);
-  border-style: solid;
-  border-color: var(--main-menu-hover-border-color, transparent);
-  border-radius: var(--borderRadius-medium, 4px);
-  border-width: 1px 1px 1px 5px;
-  padding-left: 8px;
 }
 .op-submenu--item-action_active {
   background: var(--main-menu-bg-selected-background, #175A8E);
   color: var(--main-menu-selected-font-color, #fff);
-  border: 1px solid var(--main-menu-bg-selected-border, transparent);
-  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E) !important;
-  border-radius: var(--borderRadius-medium, 4px);
-  padding-left: 8px;
+}
+.op-submenu--item-action_active-child {
+  background: var(--main-menu-bg-selected-background, #175A8E);
+  color: var(--main-menu-selected-font-color, #fff);
 }
 .op-submenu--item-action_with_icon {
   padding-left: 12px;
-}
-.op-submenu--item-action_with_icon.op-submenu--item-action_active {
-  padding-left: 8px;
 }
 .op-submenu--item-action_disabled {
   opacity: 0.4;
@@ -326,7 +315,7 @@ function resolveRouterLink(_route: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: var(--main-menu-item-height, 36px);
+  line-height: 30px;
   text-decoration: none;
 }
 
