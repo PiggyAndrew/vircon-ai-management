@@ -1,6 +1,38 @@
 <template>
   <div class="project-list-layout">
-    <OpSidebar :groups="sidebarGroups" :selected-key="activeView" @select="onSidebarSelect" />
+    <aside class="op-sidebar">
+      <!-- 顶部容器 -->
+      <div class="op-sidebar--top-container">
+        <button class="op-sidebar--back" title="返回" @click="router.push('/')">
+          <el-icon><ArrowLeft /></el-icon>
+        </button>
+        <span class="op-sidebar--title">项目</span>
+      </div>
+      <div class="op-sidebar--divider"></div>
+
+      <!-- 全局导航菜单（对齐 OP global_menu） -->
+      <nav class="op-sidebar--main-menu" aria-label="主导航">
+        <ul class="op-sidebar--main-menu-items">
+          <li class="op-sidebar--main-menu-item">
+            <router-link to="/" class="op-sidebar--main-menu-link">
+              <el-icon class="op-sidebar--main-menu-icon"><HomeFilled /></el-icon>
+              <span class="op-sidebar--main-menu-title">首页</span>
+            </router-link>
+          </li>
+          <li class="op-sidebar--main-menu-item">
+            <router-link to="/projects" class="op-sidebar--main-menu-link op-sidebar--main-menu-link_active">
+              <el-icon class="op-sidebar--main-menu-icon"><Folder /></el-icon>
+              <span class="op-sidebar--main-menu-title">项目</span>
+            </router-link>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- 侧边栏子菜单内容 -->
+      <div class="op-sidebar--submenu">
+        <OpSidebar :groups="sidebarGroups" :selected-key="activeView" searchable @select="onSidebarSelect" />
+      </div>
+    </aside>
 
     <div class="project-list-content">
       <div class="toolbar">
@@ -337,6 +369,111 @@ onMounted(load)
 
 <style scoped>
 .project-list-layout { display: flex; gap: 0; min-height: calc(100vh - 120px); }
+
+/* 侧边栏（对齐 OP #menu-sidebar） */
+.op-sidebar {
+  width: var(--main-menu-width, 280px);
+  min-width: var(--main-menu-width, 280px);
+  flex-shrink: 0;
+  border-right: var(--main-menu-border-width, 1px) solid var(--main-menu-border-color, #EAEAEA);
+  background: var(--main-menu-bg-color, #fff);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-height, 55px));
+  padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
+}
+.op-sidebar--top-container {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--main-menu-bg-color, #fff);
+  padding: var(--main-menu-x-spacing, 12px);
+  padding-top: calc(var(--main-menu-x-spacing, 12px) * 1.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.op-sidebar--back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--borderRadius-medium, 4px);
+  background: transparent;
+  color: var(--main-menu-font-color, #333);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.op-sidebar--back:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+}
+.op-sidebar--title {
+  font-size: var(--main-menu-font-size, 14px);
+  font-weight: var(--base-text-weight-bold, 600);
+  color: var(--main-menu-font-color, #333);
+  flex: 1;
+}
+.op-sidebar--divider {
+  background: var(--borderColor-neutral-muted, #EAEAEA);
+  margin: 0.875rem 0;
+  height: 1px;
+}
+.op-sidebar--main-menu { flex-shrink: 0; }
+.op-sidebar--main-menu-items { list-style: none; margin: 0; padding: 0; }
+.op-sidebar--main-menu-item { margin-bottom: 2px; }
+.op-sidebar--main-menu-link {
+  display: flex;
+  align-items: center;
+  color: var(--main-menu-font-color, #333);
+  padding: 0 var(--main-menu-x-spacing, 12px);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium, 4px);
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: var(--main-menu-font-size, 14px);
+  font-family: var(--body-font-family, inherit);
+  font-weight: normal;
+  height: var(--main-menu-item-height, 36px);
+  line-height: var(--main-menu-item-height, 36px);
+}
+.op-sidebar--main-menu-link:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-font-color, #333);
+}
+.op-sidebar--main-menu-link_active {
+  background: var(--main-menu-bg-selected-background, #175A8E);
+  color: var(--main-menu-selected-font-color, #fff);
+  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E);
+  padding-left: 8px;
+}
+.op-sidebar--main-menu-icon {
+  margin-right: var(--main-menu-x-spacing, 12px);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.op-sidebar--main-menu-title {
+  flex-grow: 1;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 30px;
+  text-decoration: none;
+}
+.op-sidebar--submenu {
+  flex-grow: 1;
+  overflow: auto;
+  margin-top: 30px;
+  padding: 0 17px 0 17px;
+}
+
 .project-list-content { flex: 1; min-width: 0; padding: 0 0 0 20px; }
 
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px; }
