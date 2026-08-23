@@ -1,38 +1,68 @@
 <template>
   <div class="project-list-layout">
-    <aside class="op-sidebar">
-      <!-- 顶部容器 -->
-      <div class="op-sidebar--top-container">
-        <button class="op-sidebar--back" title="返回" @click="router.push('/')">
-          <el-icon><ArrowLeft /></el-icon>
-        </button>
-        <span class="op-sidebar--title">项目</span>
-      </div>
-      <div class="op-sidebar--divider"></div>
+    <!-- 对齐 OP: <nav id="main-menu" class="main-menu"> -->
+    <nav id="main-menu" class="main-menu">
+      <div id="menu-sidebar">
+        <!-- 顶部容器（复刻 OP .main-menu--top-container） -->
+        <div class="main-menu--top-container">
+          <div class="main-menu--top-left">
+            <button class="op-sidebar--back" title="返回" @click="router.push('/')">
+              <el-icon><ArrowLeft /></el-icon>
+            </button>
+            <span class="op-sidebar--title">项目</span>
+          </div>
+          <div class="main-menu--top-right">
+            <button id="menu-toggle--collapse-button" class="op-sidebar--toggle" title="隐藏项目菜单" disabled>
+              <el-icon><Fold /></el-icon>
+            </button>
+          </div>
+        </div>
 
-      <!-- 全局导航菜单（对齐 OP global_menu） -->
-      <nav class="op-sidebar--main-menu" aria-label="主导航">
-        <ul class="op-sidebar--main-menu-items">
-          <li class="op-sidebar--main-menu-item">
-            <router-link to="/" class="op-sidebar--main-menu-link">
-              <el-icon class="op-sidebar--main-menu-icon"><HomeFilled /></el-icon>
-              <span class="op-sidebar--main-menu-title">首页</span>
-            </router-link>
+        <!-- 分隔线（复刻 OP <hr class="main-menu--projects-divider">） -->
+        <hr class="main-menu--projects-divider" role="presentation" aria-hidden="true" />
+
+        <!-- 全局导航菜单（复刻 OP render_main_menu(:global_menu) → <ul class="menu_root open">） -->
+        <ul class="menu_root open">
+          <li class="main-menu-item">
+            <div class="main-item-wrapper">
+              <router-link to="/" class="op-menu--item">
+                <el-icon class="op-menu--item-icon"><HomeFilled /></el-icon>
+                <span class="op-menu--item-title"><span class="ellipsis">首页</span></span>
+              </router-link>
+            </div>
           </li>
-          <li class="op-sidebar--main-menu-item">
-            <router-link to="/projects" class="op-sidebar--main-menu-link op-sidebar--main-menu-link_active">
-              <el-icon class="op-sidebar--main-menu-icon"><Folder /></el-icon>
-              <span class="op-sidebar--main-menu-title">项目</span>
-            </router-link>
+          <li class="main-menu-item">
+            <div class="main-item-wrapper">
+              <router-link to="/projects" class="op-menu--item selected">
+                <el-icon class="op-menu--item-icon"><Folder /></el-icon>
+                <span class="op-menu--item-title"><span class="ellipsis">项目</span></span>
+              </router-link>
+            </div>
+          </li>
+          <li class="main-menu-item">
+            <div class="main-item-wrapper">
+              <router-link to="/activity" class="op-menu--item">
+                <el-icon class="op-menu--item-icon"><Clock /></el-icon>
+                <span class="op-menu--item-title"><span class="ellipsis">动态</span></span>
+              </router-link>
+            </div>
+          </li>
+          <li class="main-menu-item">
+            <div class="main-item-wrapper">
+              <router-link to="/work_packages" class="op-menu--item">
+                <el-icon class="op-menu--item-icon"><List /></el-icon>
+                <span class="op-menu--item-title"><span class="ellipsis">工作包</span></span>
+              </router-link>
+            </div>
           </li>
         </ul>
-      </nav>
 
-      <!-- 侧边栏子菜单内容 -->
-      <div class="op-sidebar--submenu">
-        <OpSidebar :groups="sidebarGroups" :selected-key="activeView" searchable @select="onSidebarSelect" />
+        <!-- 侧边栏子菜单（复刻 OP #sidebar → SubmenuComponent） -->
+        <div id="sidebar">
+          <OpSidebar :groups="sidebarGroups" :selected-key="activeView" searchable @select="onSidebarSelect" />
+        </div>
       </div>
-    </aside>
+    </nav>
 
     <div class="project-list-content">
       <div class="toolbar">
@@ -370,30 +400,46 @@ onMounted(load)
 <style scoped>
 .project-list-layout { display: flex; gap: 0; min-height: calc(100vh - 120px); }
 
-/* 侧边栏（对齐 OP #menu-sidebar） */
-.op-sidebar {
+/* ===== 侧边栏（复刻 OP <nav class="main-menu">） ===== */
+.main-menu {
   width: var(--main-menu-width, 280px);
   min-width: var(--main-menu-width, 280px);
+  overflow-x: hidden;
+  overflow-y: hidden;
+  border-right-style: solid;
+  border-right-width: var(--main-menu-border-width, 1px);
+  border-right-color: var(--main-menu-border-color, #EAEAEA);
+  background-color: var(--main-menu-bg-color, #fff);
   flex-shrink: 0;
-  border-right: var(--main-menu-border-width, 1px) solid var(--main-menu-border-color, #EAEAEA);
-  background: var(--main-menu-bg-color, #fff);
-  overflow-y: auto;
+}
+
+#menu-sidebar {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--header-height, 55px));
+  height: calc(100dvh - var(--header-height, 55px));
+  position: relative;
   padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
 }
-.op-sidebar--top-container {
+
+/* 顶部容器（复刻 OP .main-menu--top-container） */
+.main-menu--top-container {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--main-menu-bg-color, #fff);
-  padding: var(--main-menu-x-spacing, 12px);
-  padding-top: calc(var(--main-menu-x-spacing, 12px) * 1.5);
+  padding-top: 16px;
+}
+.main-menu--top-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  overflow: hidden;
+  gap: 4px;
 }
+.main-menu--top-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .op-sidebar--back {
   display: flex;
   align-items: center;
@@ -415,62 +461,114 @@ onMounted(load)
   font-weight: var(--base-text-weight-bold, 600);
   color: var(--main-menu-font-color, #333);
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.op-sidebar--divider {
-  background: var(--borderColor-neutral-muted, #EAEAEA);
-  margin: 0.875rem 0;
-  height: 1px;
-}
-.op-sidebar--main-menu { flex-shrink: 0; }
-.op-sidebar--main-menu-items { list-style: none; margin: 0; padding: 0; }
-.op-sidebar--main-menu-item { margin-bottom: 2px; }
-.op-sidebar--main-menu-link {
+.op-sidebar--toggle {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--borderRadius-medium, 4px);
+  background: transparent;
   color: var(--main-menu-font-color, #333);
-  padding: 0 var(--main-menu-x-spacing, 12px);
-  text-decoration: none;
   cursor: pointer;
-  transition: background .12s, color .12s;
+  flex-shrink: 0;
+}
+.op-sidebar--toggle:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+}
+
+/* 分隔线（复刻 OP <hr class="main-menu--projects-divider">） */
+.main-menu--projects-divider {
+  background: var(--borderColor-neutral-muted, #EAEAEA);
+  margin: 0.875rem 0;
+  border: none;
+  height: 1px;
+  padding: 0;
+}
+
+/* ===== 主菜单树（复刻 OP render_main_menu → <ul class="menu_root">） ===== */
+ul.menu_root {
+  margin: 0;
+  padding: 0;
+  flex-grow: 1;
+  list-style: none;
+}
+.menu_root > li,
+.menu_root > li.main-menu-item {
+  margin-bottom: 2px;
+}
+
+.main-item-wrapper {
+  display: flex;
+}
+
+.op-menu--item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  line-height: var(--main-menu-item-height, 36px);
+  position: relative;
+  height: var(--main-menu-item-height, 36px);
+  color: var(--main-menu-font-color, #333);
+  font-family: var(--body-font-family, inherit);
+  font-weight: normal;
+  font-size: var(--main-menu-font-size, 14px);
+  padding: 0 var(--main-menu-x-spacing, 12px);
   border: 1px solid transparent;
   border-radius: var(--borderRadius-medium, 4px);
   background: none;
   width: 100%;
   text-align: left;
-  font-size: var(--main-menu-font-size, 14px);
-  font-family: var(--body-font-family, inherit);
-  font-weight: normal;
-  height: var(--main-menu-item-height, 36px);
-  line-height: var(--main-menu-item-height, 36px);
+  cursor: pointer;
+  transition: background .12s, color .12s;
 }
-.op-sidebar--main-menu-link:hover {
+.op-menu--item:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
   color: var(--main-menu-font-color, #333);
-}
-.op-sidebar--main-menu-link_active {
-  background: var(--main-menu-bg-selected-background, #175A8E);
-  color: var(--main-menu-selected-font-color, #fff);
-  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E);
+  border-style: solid;
+  border-color: var(--main-menu-hover-border-color, transparent);
+  border-width: 1px 1px 1px 5px;
   padding-left: 8px;
 }
-.op-sidebar--main-menu-icon {
-  margin-right: var(--main-menu-x-spacing, 12px);
+.op-menu--item.selected {
+  background: var(--control-transparent-bgColor-selected, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-selected-font-color, #fff);
+  border: 1px solid var(--main-menu-bg-selected-border, transparent);
+  border-radius: var(--borderRadius-medium, 4px);
+  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E) !important;
+  padding-left: 8px;
+}
+.op-menu--item-icon {
+  margin-right: 6px;
   font-size: 16px;
   flex-shrink: 0;
 }
-.op-sidebar--main-menu-title {
+.op-menu--item-title {
   flex-grow: 1;
   display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 30px;
   text-decoration: none;
 }
-.op-sidebar--submenu {
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== #sidebar（复刻 OP #sidebar → SubmenuComponent） ===== */
+#sidebar {
   flex-grow: 1;
   overflow: auto;
-  margin-top: 30px;
+}
+#sidebar:has(> *) {
+  margin: 30px 0 0 0;
   padding: 0 17px 0 17px;
 }
 

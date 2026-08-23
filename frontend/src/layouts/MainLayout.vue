@@ -68,79 +68,90 @@
 
     <!-- 主体：对齐 OpenProject op-body 结构 -->
     <div class="op-body" :class="{ 'op-body--collapsed': !sidebarExpanded }">
-      <aside v-if="isInProject" class="op-sidebar">
-        <!-- 顶部容器（对齐 OpenProject .main-menu--top-container） -->
-        <div class="op-sidebar--top-container">
-          <!-- 返回按钮 -->
-          <button
-            class="op-sidebar--back"
-            title="返回项目列表"
-            @click="router.push('/projects')"
-          >
-            <el-icon><ArrowLeft /></el-icon>
-          </button>
-
-          <!-- 项目选择器（对齐 OpenProject Header::ProjectSelectComponent） -->
-          <div class="op-sidebar--project-select">
-            <el-dropdown trigger="click" @command="onProjectSwitch" placement="bottom-start">
-              <button class="op-sidebar--project-trigger" title="选择项目">
-                <span class="op-sidebar--project-trigger-label">{{ currentProjectName || '选择项目' }}</span>
-                <el-icon class="op-sidebar--project-trigger-icon"><ArrowDown /></el-icon>
+      <!-- 对齐 OP: <nav id="main-menu" class="main-menu"> -->
+      <nav v-if="isInProject" id="main-menu" class="main-menu">
+        <!-- 对齐 OP: <div id="menu-sidebar"> -->
+        <div id="menu-sidebar">
+          <!-- 顶部容器（对齐 OP .main-menu--top-container） -->
+          <div class="main-menu--top-container">
+            <!-- 对齐 OP Primer FlexLayout(align_items:center, pt:3) -->
+            <div class="main-menu--top-left">
+              <!-- 返回按钮 -->
+              <button
+                class="op-sidebar--back"
+                title="返回项目列表"
+                @click="router.push('/projects')"
+              >
+                <el-icon><ArrowLeft /></el-icon>
               </button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item v-for="p in projectOptions" :key="p.id" :command="String(p.id)">
-                    <span class="op-sidebar--project-identifier">{{ p.identifier }}</span>
-                    <span class="op-sidebar--project-name">{{ p.name }}</span>
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+
+              <!-- 项目选择器（对齐 OP Header::ProjectSelectComponent） -->
+              <div class="op-sidebar--project-select">
+                <el-dropdown trigger="click" @command="onProjectSwitch" placement="bottom-start">
+                  <button class="op-sidebar--project-trigger" title="选择项目">
+                    <span class="op-sidebar--project-trigger-label">{{ currentProjectName || '选择项目' }}</span>
+                    <el-icon class="op-sidebar--project-trigger-icon"><ArrowDown /></el-icon>
+                  </button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item v-for="p in projectOptions" :key="p.id" :command="String(p.id)">
+                        <span class="op-sidebar--project-identifier">{{ p.identifier }}</span>
+                        <span class="op-sidebar--project-name">{{ p.name }}</span>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
+            </div>
+
+            <div class="main-menu--top-right">
+              <!-- 折叠按钮（对齐 OP MainMenuToggleComponent） -->
+              <button
+                id="menu-toggle--collapse-button"
+                class="op-sidebar--toggle"
+                title="隐藏项目菜单"
+                @click="sidebarExpanded = false"
+              >
+                <el-icon><Fold /></el-icon>
+              </button>
+            </div>
           </div>
 
-          <!-- 折叠按钮（对齐 OpenProject MainMenuToggleComponent） -->
-          <button
-            class="op-sidebar--toggle"
-            title="隐藏项目菜单"
-            @click="sidebarExpanded = false"
-          >
-            <el-icon><Fold /></el-icon>
-          </button>
-        </div>
+          <!-- 分隔线（对齐 OP <hr class="main-menu--projects-divider">） -->
+          <hr class="main-menu--projects-divider" role="presentation" aria-hidden="true" />
 
-        <!-- 分隔线（对齐 OpenProject .main-menu--projects-divider） -->
-        <div class="op-sidebar--divider"></div>
-
-        <!-- 全局导航菜单（对齐 OpenProject render_main_menu global_menu） -->
-        <nav class="op-sidebar--main-menu" aria-label="主导航">
-          <ul class="op-sidebar--main-menu-items">
-            <li v-for="item in globalMenuItems" :key="item.key" class="op-sidebar--main-menu-item">
-              <router-link
-                :to="item.route"
-                class="op-sidebar--main-menu-link"
-                :class="{ 'op-sidebar--main-menu-link_active': isGlobalMenuActive(item.key) }"
-              >
-                <el-icon class="op-sidebar--main-menu-icon"><component :is="item.icon" /></el-icon>
-                <span class="op-sidebar--main-menu-title">{{ item.label }}</span>
-              </router-link>
+          <!-- 全局导航菜单（对齐 OP render_main_menu → <ul class="menu_root open">） -->
+          <ul class="menu_root open">
+            <li v-for="item in globalMenuItems" :key="item.key" class="main-menu-item">
+              <div class="main-item-wrapper">
+                <router-link
+                  :to="item.route"
+                  class="op-menu--item"
+                  :class="{ 'selected': isGlobalMenuActive(item.key) }"
+                >
+                  <el-icon class="op-menu--item-icon"><component :is="item.icon" /></el-icon>
+                  <span class="op-menu--item-title"><span class="ellipsis">{{ item.label }}</span></span>
+                </router-link>
+              </div>
             </li>
           </ul>
-        </nav>
 
-        <!-- 侧边栏子菜单内容（对齐 OpenProject #sidebar） -->
-        <div class="op-sidebar--submenu">
-          <OpSidebar
-            :groups="projectMenuGroups"
-            :selected-key="activeProjectMenu"
-            searchable
-            @select="onProjectMenuSelect"
-          />
+          <!-- 侧边栏子菜单内容（对齐 OP #sidebar） -->
+          <div id="sidebar">
+            <OpSidebar
+              :groups="projectMenuGroups"
+              :selected-key="activeProjectMenu"
+              searchable
+              @select="onProjectMenuSelect"
+            />
+          </div>
         </div>
-      </aside>
+      </nav>
 
-      <!-- 侧边栏展开按钮（对齐 OpenProject #menu-toggle--expand-button） -->
+      <!-- 侧边栏展开按钮（对齐 OP #menu-toggle--expand-button） -->
       <button
         v-if="isInProject && !sidebarExpanded"
+        id="menu-toggle--expand-button"
         class="op-sidebar--expand"
         title="显示项目菜单"
         @click="sidebarExpanded = true"
@@ -277,14 +288,14 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 </script>
 
 <style scoped>
-/* ===== 整体布局（复刻 OpenProject base.html.erb） ===== */
+/* ===== 整体布局（复刻 OP base.html.erb #main） ===== */
 .op-app {
   height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* ===== 顶栏（复刻 OpenProject .op-topbar） ===== */
+/* ===== 顶栏（复刻 OP .op-topbar） ===== */
 .op-topbar {
   height: var(--header-height, 55px);
   display: flex;
@@ -295,7 +306,6 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   z-index: 100;
 }
 
-/* 左侧菜单（复刻 OpenProject .op-app-menu.op-app-menu--left） */
 .op-app-menu--left {
   display: flex;
   align-items: center;
@@ -306,7 +316,6 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   flex-shrink: 0;
 }
 
-/* Logo（复刻 OpenProject .op-logo--link） */
 .op-logo--link {
   display: flex;
   align-items: center;
@@ -319,7 +328,6 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   white-space: nowrap;
 }
 
-/* 中间搜索（复刻 OpenProject .op-app-search） */
 .op-app-search {
   flex: 1;
   display: flex;
@@ -359,7 +367,6 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   color: rgba(255, 255, 255, 0.7);
 }
 
-/* 右侧菜单（复刻 OpenProject .op-app-menu.op-app-menu--right） */
 .op-app-menu--right {
   display: flex;
   align-items: center;
@@ -370,7 +377,6 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   flex-shrink: 0;
 }
 
-/* 菜单列表（复刻 OpenProject .op-app-menu） */
 .op-app-menu {
   display: flex;
   align-items: center;
@@ -379,11 +385,8 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   padding: 0;
   gap: 0;
 }
-.op-app-menu--item {
-  margin: 0;
-}
+.op-app-menu--item { margin: 0; }
 
-/* 菜单按钮（复刻 OpenProject .op-app-menu--item-action） */
 .op-app-menu--item-action {
   display: flex;
   align-items: center;
@@ -403,13 +406,8 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   color: var(--header-item-font-hover-color, #FFFFFF);
 }
 
-/* 华夫格按钮 */
-.op-app-menu--waffle {
-  width: 40px;
-  height: 40px;
-}
+.op-app-menu--waffle { width: 40px; height: 40px; }
 
-/* 用户头像 */
 .op-top-menu-user-avatar {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
@@ -428,7 +426,7 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
-/* ===== 主体（复刻 OpenProject op-body → content-wrapper → content） ===== */
+/* ===== 主体（复刻 OP .op-body → #main） ===== */
 .op-body {
   flex: 1;
   display: flex;
@@ -436,31 +434,43 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   position: relative;
 }
 
-/* 侧边栏 */
-.op-sidebar {
+/* ===== 侧边栏（复刻 OP <nav class="main-menu">） ===== */
+.main-menu {
   width: var(--main-menu-width, 280px);
   min-width: var(--main-menu-width, 280px);
+  overflow-x: hidden;
+  overflow-y: hidden;
+  border-right-style: solid;
+  border-right-width: var(--main-menu-border-width, 1px);
+  border-right-color: var(--main-menu-border-color, #EAEAEA);
+  background-color: var(--main-menu-bg-color, #fff);
   flex-shrink: 0;
-  border-right: var(--main-menu-border-width, 1px) solid var(--main-menu-border-color, #EAEAEA);
-  background: var(--main-menu-bg-color, #fff);
-  overflow-y: auto;
+}
+
+#menu-sidebar {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--header-height, 55px));
+  height: calc(100dvh - var(--header-height, 55px));
+  position: relative;
   padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
 }
 
-/* 顶部容器（对齐 OpenProject .main-menu--top-container） */
-.op-sidebar--top-container {
+/* 顶部容器（复刻 OP .main-menu--top-container） */
+.main-menu--top-container {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--main-menu-bg-color, #fff);
-  padding: var(--main-menu-x-spacing, 12px);
-  padding-top: calc(var(--main-menu-x-spacing, 12px) * 1.5);
+  padding-top: 16px; /* aligns with Primer pt:3 */
+}
+.main-menu--top-left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  overflow: hidden;
+}
+.main-menu--top-right {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* 返回按钮 */
@@ -481,7 +491,8 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
-/* 项目选择器触发按钮（对齐 OpenProject .op-project-select--trigger-button） */
+/* 项目选择器（复刻 OP .op-project-select--trigger-button） */
+.op-sidebar--project-select { flex: 1; min-width: 0; }
 .op-sidebar--project-trigger {
   display: flex;
   align-items: center;
@@ -512,12 +523,9 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.op-sidebar--project-trigger-icon {
-  font-size: 12px;
-  flex-shrink: 0;
-}
+.op-sidebar--project-trigger-icon { font-size: 12px; flex-shrink: 0; }
 
-/* 折叠按钮（对齐 OpenProject MainMenuToggleComponent） */
+/* 折叠按钮（复刻 OP MainMenuToggleComponent） */
 .op-sidebar--toggle {
   display: flex;
   align-items: center;
@@ -535,78 +543,97 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
-/* 分隔线（对齐 OpenProject .main-menu--projects-divider） */
-.op-sidebar--divider {
+/* 分隔线（复刻 OP <hr class="main-menu--projects-divider">） */
+.main-menu--projects-divider {
   background: var(--borderColor-neutral-muted, #EAEAEA);
   margin: 0.875rem 0;
+  border: none;
   height: 1px;
-}
-
-/* 全局导航菜单（对齐 OpenProject render_main_menu） */
-.op-sidebar--main-menu {
-  flex-shrink: 0;
-}
-.op-sidebar--main-menu-items {
-  list-style: none;
-  margin: 0;
   padding: 0;
 }
-.op-sidebar--main-menu-item {
+
+/* ===== 主菜单树（复刻 OP render_main_menu → <ul class="menu_root">） ===== */
+ul.menu_root {
+  margin: 0;
+  padding: 0;
+  flex-grow: 1;
+  list-style: none;
+}
+.menu_root > li,
+.menu_root > li.main-menu-item {
   margin-bottom: 2px;
 }
-.op-sidebar--main-menu-link {
+
+.main-item-wrapper {
+  display: flex;
+}
+
+.op-menu--item {
   display: flex;
   align-items: center;
-  color: var(--main-menu-font-color, #333);
-  padding: 0 var(--main-menu-x-spacing, 12px);
   text-decoration: none;
-  cursor: pointer;
-  transition: background .12s, color .12s;
+  line-height: var(--main-menu-item-height, 36px);
+  position: relative;
+  height: var(--main-menu-item-height, 36px);
+  color: var(--main-menu-font-color, #333);
+  font-family: var(--body-font-family, inherit);
+  font-weight: normal;
+  font-size: var(--main-menu-font-size, 14px);
+  padding: 0 var(--main-menu-x-spacing, 12px);
   border: 1px solid transparent;
   border-radius: var(--borderRadius-medium, 4px);
   background: none;
   width: 100%;
   text-align: left;
-  font-size: var(--main-menu-font-size, 14px);
-  font-family: var(--body-font-family, inherit);
-  font-weight: normal;
-  height: var(--main-menu-item-height, 36px);
-  line-height: var(--main-menu-item-height, 36px);
+  cursor: pointer;
+  transition: background .12s, color .12s;
 }
-.op-sidebar--main-menu-link:hover {
+.op-menu--item:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
   color: var(--main-menu-font-color, #333);
-}
-.op-sidebar--main-menu-link_active {
-  background: var(--main-menu-bg-selected-background, #175A8E);
-  color: var(--main-menu-selected-font-color, #fff);
-  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E);
+  border-style: solid;
+  border-color: var(--main-menu-hover-border-color, transparent);
+  border-width: 1px 1px 1px 5px;
   padding-left: 8px;
 }
-.op-sidebar--main-menu-icon {
-  margin-right: var(--main-menu-x-spacing, 12px);
+.op-menu--item.selected {
+  background: var(--control-transparent-bgColor-selected, rgba(0, 0, 0, 0.04));
+  color: var(--main-menu-selected-font-color, #fff);
+  border: 1px solid var(--main-menu-bg-selected-border, transparent);
+  border-radius: var(--borderRadius-medium, 4px);
+  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E) !important;
+  padding-left: 8px;
+}
+.op-menu--item-icon {
+  margin-right: 6px;
   font-size: 16px;
   flex-shrink: 0;
 }
-.op-sidebar--main-menu-title {
+.op-menu--item-title {
   flex-grow: 1;
   display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 30px;
   text-decoration: none;
 }
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-/* 侧边栏子菜单内容（对齐 OpenProject #sidebar） */
-.op-sidebar--submenu {
+/* ===== #sidebar（复刻 OP #sidebar → SubmenuComponent） ===== */
+#sidebar {
   flex-grow: 1;
   overflow: auto;
-  margin-top: 30px;
+}
+#sidebar:has(> *) {
+  margin: 30px 0 0 0;
   padding: 0 17px 0 17px;
 }
 
-/* 展开按钮（对齐 OpenProject #menu-toggle--expand-button） */
+/* 展开按钮（复刻 OP #menu-toggle--expand-button） */
 .op-sidebar--expand {
   position: absolute;
   left: 11px;
@@ -628,26 +655,18 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
-/* 侧边栏折叠状态 */
-.op-body--collapsed .content-wrapper {
-  margin-left: 0;
-}
+.op-body--collapsed .content-wrapper { margin-left: 0; }
 
-/* 项目标识符/名称 */
 .op-sidebar--project-identifier {
   color: var(--op-gray-3, #999);
   font-size: 12px;
   margin-right: 6px;
 }
-.op-sidebar--project-name {
-  font-size: 13px;
-}
+.op-sidebar--project-name { font-size: 13px; }
 
 .content-wrapper {
   flex: 1;
   overflow-y: auto;
 }
-.content {
-  padding: 20px;
-}
+.content { padding: 20px; }
 </style>
