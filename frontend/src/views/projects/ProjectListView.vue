@@ -1,71 +1,6 @@
 <template>
-  <div class="project-list-layout">
-    <!-- 对齐 OP: <nav id="main-menu" class="main-menu"> -->
-    <nav id="main-menu" class="main-menu">
-      <div id="menu-sidebar">
-        <!-- 顶部容器（复刻 OP .main-menu--top-container） -->
-        <div class="main-menu--top-container">
-          <div class="main-menu--top-left">
-            <button class="op-sidebar--back" title="返回" @click="router.push('/')">
-              <el-icon><ArrowLeft /></el-icon>
-            </button>
-            <span class="op-sidebar--title">项目</span>
-          </div>
-          <div class="main-menu--top-right">
-            <button id="menu-toggle--collapse-button" class="op-sidebar--toggle" title="隐藏项目菜单" disabled>
-              <el-icon><Fold /></el-icon>
-            </button>
-          </div>
-        </div>
-
-        <!-- 分隔线（复刻 OP <hr class="main-menu--projects-divider">） -->
-        <hr class="main-menu--projects-divider" role="presentation" aria-hidden="true" />
-
-        <!-- 全局导航菜单（复刻 OP render_main_menu(:global_menu) → <ul class="menu_root open">） -->
-        <ul class="menu_root open">
-          <li class="main-menu-item">
-            <div class="main-item-wrapper">
-              <router-link to="/" class="op-menu--item">
-                <el-icon class="op-menu--item-icon"><HomeFilled /></el-icon>
-                <span class="op-menu--item-title"><span class="ellipsis">首页</span></span>
-              </router-link>
-            </div>
-          </li>
-          <li class="main-menu-item">
-            <div class="main-item-wrapper">
-              <router-link to="/projects" class="op-menu--item selected">
-                <el-icon class="op-menu--item-icon"><Folder /></el-icon>
-                <span class="op-menu--item-title"><span class="ellipsis">项目</span></span>
-              </router-link>
-            </div>
-          </li>
-          <li class="main-menu-item">
-            <div class="main-item-wrapper">
-              <router-link to="/activity" class="op-menu--item">
-                <el-icon class="op-menu--item-icon"><Clock /></el-icon>
-                <span class="op-menu--item-title"><span class="ellipsis">动态</span></span>
-              </router-link>
-            </div>
-          </li>
-          <li class="main-menu-item">
-            <div class="main-item-wrapper">
-              <router-link to="/work_packages" class="op-menu--item">
-                <el-icon class="op-menu--item-icon"><List /></el-icon>
-                <span class="op-menu--item-title"><span class="ellipsis">工作包</span></span>
-              </router-link>
-            </div>
-          </li>
-        </ul>
-
-        <!-- 侧边栏子菜单（复刻 OP #sidebar → SubmenuComponent） -->
-        <div id="sidebar">
-          <OpSidebar :groups="sidebarGroups" :selected-key="activeView" searchable @select="onSidebarSelect" />
-        </div>
-      </div>
-    </nav>
-
-    <div class="project-list-content">
-      <div class="toolbar">
+  <div class="project-list-content">
+    <div class="toolbar">
         <div class="toolbar-left">
           <el-button v-if="canAdd" type="primary" @click="openCreate()">
             <el-icon style="margin-right: 4px"><Plus /></el-icon>新建项目
@@ -196,20 +131,18 @@
         </template>
       </el-dialog>
     </div>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { projectApi, settingsApi } from '../../api'
 import { useUserStore } from '../../stores/user'
 import { useWorkspaceStore } from '../../stores/workspace'
-import OpSidebar from '../../components/common/OpSidebar.vue'
-import type { SidebarGroup } from '../../components/common/sidebar'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const ws = useWorkspaceStore()
 
@@ -224,55 +157,18 @@ const editForm = ref<any>({})
 
 const search = ref('')
 const statusFilter = ref<number>()
-const activeView = ref('active')
+/** 当前选中视图来自侧边栏（MainLayout 统一渲染，通过 /projects?view=xxx 传递） */
+const activeView = computed(() => {
+  const v = route.query.view
+  return typeof v === 'string' && v ? v : 'active'
+})
 const favs = ref<Set<number>>(new Set())
 
 const statusMap = ref<any[]>([])
 const phaseMap = ref<any[]>([])
 
-const isAdmin = computed(() => userStore.role === 'CompanyAdmin')
 const canAdd = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
 const canEdit = computed(() => userStore.role === 'CompanyAdmin' || userStore.role === 'HkManager')
-
-const sidebarGroups = computed<SidebarGroup[]>(() => [
-  {
-    // 顶级：无 header，直接显示（对齐 OP ProjectQueries::Static）
-    children: [
-      { key: 'active', label: '活跃项目', icon: 'FolderOpened' },
-      { key: 'my', label: '我的项目', icon: 'User' },
-      { key: 'favorites', label: '收藏项目', icon: 'StarFilled' },
-      ...(isAdmin.value ? [{ key: 'archived', label: '已归档项目', icon: 'Box' }] : [])
-    ]
-  },
-  {
-    // 嵌套组：我的列表（对齐 OP projects.lists.my_lists）
-    header: '我的列表',
-    children: [
-      { key: 'my_recent', label: '最近查看' },
-      { key: 'my_created', label: '我创建的' }
-    ]
-  },
-  {
-    // 嵌套组：共享（对齐 OP projects.lists.shared）
-    header: '共享',
-    children: [
-      { key: 'shared_with_me', label: '与我共享' }
-    ]
-  },
-  {
-    // 嵌套组：状态（对齐 OP activerecord.attributes.project.status_code）
-    header: '状态',
-    children: [
-      { key: 'on_track', label: '正常' },
-      { key: 'off_track', label: '偏离' },
-      { key: 'at_risk', label: '风险' }
-    ]
-  }
-])
-
-function onSidebarSelect(key: string) {
-  activeView.value = key
-}
 
 const filteredProjects = computed(() => {
   let list = projects.value
@@ -398,189 +294,8 @@ onMounted(load)
 </script>
 
 <style scoped>
-.project-list-layout { display: flex; gap: 0; height: 100%; }
-
-/* ===== 侧边栏（复刻 OP <nav class="main-menu">） ===== */
-.main-menu {
-  width: var(--main-menu-width, 280px);
-  min-width: var(--main-menu-width, 280px);
-  overflow-x: hidden;
-  overflow-y: hidden;
-  border-right-style: solid;
-  border-right-width: var(--main-menu-border-width, 1px);
-  border-right-color: var(--main-menu-border-color, #EAEAEA);
-  background-color: var(--main-menu-bg-color, #fff);
-  flex-shrink: 0;
-}
-
-#menu-sidebar {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - var(--header-height, 55px));
-  overflow-y: auto;
-  position: relative;
-  padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
-}
-
-/* 顶部容器（复刻 OP .main-menu--top-container） */
-.main-menu--top-container {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--main-menu-bg-color, #fff);
-  padding-top: 12px;
-}
-.main-menu--top-left {
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  gap: 4px;
-}
-.main-menu--top-right {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.op-sidebar--back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: var(--borderRadius-medium, 4px);
-  background: transparent;
-  color: var(--main-menu-font-color, #333);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.op-sidebar--back:hover {
-  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
-}
-.op-sidebar--title {
-  font-size: var(--main-menu-font-size, 14px);
-  font-weight: var(--base-text-weight-bold, 600);
-  color: var(--main-menu-font-color, #333);
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.op-sidebar--toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: var(--borderRadius-medium, 4px);
-  background: transparent;
-  color: var(--main-menu-font-color, #333);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.op-sidebar--toggle:hover {
-  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
-}
-
-/* 分隔线（复刻 OP <hr class="main-menu--projects-divider">） */
-.main-menu--projects-divider {
-  background: var(--borderColor-neutral-muted, #EAEAEA);
-  margin: 0.875rem 0;
-  border: none;
-  height: 1px;
-  padding: 0;
-}
-
-/* ===== 主菜单树（复刻 OP render_main_menu → <ul class="menu_root">） ===== */
-ul.menu_root {
-  margin: 0;
-  padding: 0;
-  flex-grow: 1;
-  list-style: none;
-}
-.menu_root > li,
-.menu_root > li.main-menu-item {
-  margin: 0;
-  margin-bottom: 2px;
-  padding: 0;
-  float: none;
-  list-style-type: none;
-  white-space: nowrap;
-  position: relative;
-  min-height: 23px;
-}
-
-.main-item-wrapper {
-  display: flex;
-}
-
-.op-menu--item {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  line-height: var(--main-menu-item-height, 36px);
-  position: relative;
-  height: var(--main-menu-item-height, 36px);
-  color: var(--main-menu-font-color, #333);
-  font-family: var(--body-font-family, inherit);
-  font-weight: normal;
-  font-size: var(--main-menu-font-size, 14px);
-  padding: 0 var(--main-menu-x-spacing, 12px);
-  border: 1px solid transparent;
-  border-radius: var(--borderRadius-medium, 4px);
-  background: none;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  transition: background .12s, color .12s;
-}
-.op-menu--item:hover {
-  background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
-  color: var(--main-menu-font-color, #333);
-  border-style: solid;
-  border-color: var(--main-menu-hover-border-color, transparent);
-  border-width: 1px 1px 1px 5px;
-  padding-left: 8px;
-}
-.op-menu--item.selected {
-  background: var(--control-transparent-bgColor-selected, rgba(0, 0, 0, 0.04));
-  color: var(--main-menu-selected-font-color, #fff);
-  border: 1px solid var(--main-menu-bg-selected-border, transparent);
-  border-radius: var(--borderRadius-medium, 4px);
-  border-left: 5px solid var(--main-menu-bg-selected-background, #175A8E) !important;
-  padding-left: 8px;
-}
-.op-menu--item-icon {
-  margin-right: 6px;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-.op-menu--item-title {
-  flex-grow: 1;
-  display: inline-block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ===== #sidebar（复刻 OP #sidebar → SubmenuComponent） ===== */
-#sidebar {
-  flex-grow: 1;
-  overflow: auto;
-}
-#sidebar:has(> *) {
-  margin: 30px 0 0 0;
-  padding: 0 17px 0 17px;
-}
-
-.project-list-content { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 0 16px 10px 16px; background-color: var(--body-background, #fff); }
+/* 侧边栏已统一由 MainLayout 渲染，本页只负责内容区 */
+.project-list-content { min-width: 0; }
 
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }

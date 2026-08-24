@@ -68,25 +68,26 @@
 
     <!-- 主体：对齐 OpenProject op-body 结构 -->
     <div class="op-body" :class="{ 'op-body--collapsed': !sidebarExpanded }">
-      <!-- 对齐 OP: <nav id="main-menu" class="main-menu"> -->
-      <nav v-if="isInProject" id="main-menu" class="main-menu">
+      <!-- 对齐 OP: <nav id="main-menu" class="main-menu">（唯一侧边栏，/projects 与项目详情共用） -->
+      <nav v-if="showSidebar" id="main-menu" class="main-menu">
         <!-- 对齐 OP: <div id="menu-sidebar"> -->
         <div id="menu-sidebar">
           <!-- 顶部容器（对齐 OP .main-menu--top-container） -->
           <div class="main-menu--top-container">
             <!-- 对齐 OP Primer FlexLayout(align_items:center, pt:3) -->
             <div class="main-menu--top-left">
-              <!-- 返回按钮 -->
+              <!-- 返回按钮：项目列表页回首页，项目详情页回项目列表 -->
               <button
                 class="op-sidebar--back"
-                title="返回项目列表"
-                @click="router.push('/projects')"
+                :title="isProjectList ? '返回首页' : '返回项目列表'"
+                @click="router.push(isProjectList ? '/' : '/projects')"
               >
                 <el-icon><ArrowLeft /></el-icon>
               </button>
 
-              <!-- 项目选择器（对齐 OP Header::ProjectSelectComponent） -->
-              <div class="op-sidebar--project-select">
+              <!-- 项目列表页：标题；项目详情页：项目选择器 -->
+              <div v-if="isProjectList" class="op-sidebar--title">项目</div>
+              <div v-else class="op-sidebar--project-select">
                 <el-dropdown trigger="click" @command="onProjectSwitch" placement="bottom-start">
                   <button class="op-sidebar--project-trigger" title="选择项目">
                     <span class="op-sidebar--project-trigger-label">{{ currentProjectName || '选择项目' }}</span>
@@ -120,7 +121,7 @@
           <!-- 分隔线（对齐 OP <hr class="main-menu--projects-divider">） -->
           <hr class="main-menu--projects-divider" role="presentation" aria-hidden="true" />
 
-          <!-- 全局导航菜单（对齐 OP render_main_menu → <ul class="menu_root open">） -->
+          <!-- 全局导航菜单（对齐 OP render_main_menu → <ul class="menu_root open">，全站唯一一份） -->
           <ul class="menu_root open">
             <li v-for="item in globalMenuItems" :key="item.key" class="main-menu-item">
               <div class="main-item-wrapper">
@@ -136,9 +137,17 @@
             </li>
           </ul>
 
-          <!-- 侧边栏子菜单内容（对齐 OP #sidebar） -->
+          <!-- 侧边栏子菜单内容（对齐 OP #sidebar，按上下文切换：项目列表 / 项目模块） -->
           <div id="sidebar">
             <OpSidebar
+              v-if="isProjectList"
+              :groups="projectListGroups"
+              :selected-key="projectListView"
+              searchable
+              @select="onProjectListSelect"
+            />
+            <OpSidebar
+              v-else
               :groups="projectMenuGroups"
               :selected-key="activeProjectMenu"
               searchable
@@ -150,7 +159,7 @@
 
       <!-- 侧边栏展开按钮（对齐 OP #menu-toggle--expand-button） -->
       <button
-        v-if="isInProject && !sidebarExpanded"
+        v-if="showSidebar && !sidebarExpanded"
         id="menu-toggle--expand-button"
         class="op-sidebar--expand"
         title="显示项目菜单"
@@ -251,12 +260,60 @@ function onProjectMenuSelect(key: string) {
 }
 
 const currentProjectId = computed(() => Number(route.params.id) || null)
-const isInProject = computed(() => route.params.id !== undefined)
+const isProjectList = computed(() => route.path === '/projects')
+const isProjectDetail = computed(() => /^\/projects\/\d+(\/|$)/.test(route.path))
+const showSidebar = computed(() => isProjectList.value || isProjectDetail.value)
 const projectOptions = computed(() => projects.value.map((p) => ({ id: p.id, identifier: p.identifier, name: p.name })))
 const currentProjectName = computed(() => {
   const p = projects.value.find((p) => p.id === currentProjectId.value)
   return p?.name || ''
 })
+
+/* ===== 项目列表页子菜单（对齐 OP projects 页 SubmenuComponent） ===== */
+const isAdmin = computed(() => store.role === 'CompanyAdmin')
+
+const projectListGroups = computed<SidebarGroup[]>(() => [
+  {
+    // 顶级：无 header，直接显示（对齐 OP ProjectQueries::Static）
+    children: [
+      { key: 'active', label: '活跃项目', icon: 'FolderOpened' },
+      { key: 'my', label: '我的项目', icon: 'User' },
+      { key: 'favorites', label: '收藏项目', icon: 'StarFilled' },
+      ...(isAdmin.value ? [{ key: 'archived', label: '已归档项目', icon: 'Box' }] : [])
+    ]
+  },
+  {
+    header: '我的列表',
+    children: [
+      { key: 'my_recent', label: '最近查看' },
+      { key: 'my_created', label: '我创建的' }
+    ]
+  },
+  {
+    header: '共享',
+    children: [
+      { key: 'shared_with_me', label: '与我共享' }
+    ]
+  },
+  {
+    header: '状态',
+    children: [
+      { key: 'on_track', label: '正常' },
+      { key: 'off_track', label: '偏离' },
+      { key: 'at_risk', label: '风险' }
+    ]
+  }
+])
+
+/** 项目列表页当前选中视图（来自 /projects?view=xxx） */
+const projectListView = computed(() => {
+  const v = route.query.view
+  return typeof v === 'string' && v ? v : 'active'
+})
+
+function onProjectListSelect(key: string) {
+  router.push({ path: '/projects', query: { view: key } })
+}
 
 function onProjectSwitch(val: string | undefined) {
   if (!val) {
@@ -450,6 +507,8 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 #menu-sidebar {
   display: flex;
   flex-direction: column;
+  overflow-x: hidden; /* OP: +allow-vertical-scrolling */
+  overflow-y: auto;
   height: calc(100dvh - var(--header-height, 55px));
   position: relative;
   padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
@@ -489,6 +548,22 @@ watch(currentProjectId, (id) => { if (id) modulesStore.fetch(id) })
 }
 .op-sidebar--back:hover {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
+}
+
+/* 项目列表页标题（对齐 OP .main-menu--top-left 标题位） */
+.op-sidebar--title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--main-menu-font-color, #333);
+  font-size: var(--main-menu-font-size, 14px);
+  font-weight: var(--base-text-weight-bold, 600);
+  font-family: var(--body-font-family, inherit);
+  height: var(--main-menu-item-height, 36px);
+  line-height: var(--main-menu-item-height, 36px);
+  padding: 0 8px;
 }
 
 /* 项目选择器（复刻 OP .op-project-select--trigger-button） */
@@ -561,7 +636,14 @@ ul.menu_root {
 }
 .menu_root > li,
 .menu_root > li.main-menu-item {
+  margin: 0;
   margin-bottom: 2px;
+  padding: 0;
+  float: none;
+  list-style-type: none;
+  white-space: nowrap;
+  position: relative;
+  min-height: 23px;
 }
 
 .main-item-wrapper {
@@ -655,6 +737,7 @@ ul.menu_root {
   background: var(--control-transparent-bgColor-hover, rgba(0, 0, 0, 0.04));
 }
 
+.op-body--collapsed #main-menu { display: none; }
 .op-body--collapsed .content-wrapper { margin-left: 0; }
 
 .op-sidebar--project-identifier {
@@ -666,7 +749,12 @@ ul.menu_root {
 
 .content-wrapper {
   flex: 1;
+  margin: 0;
+  padding: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--body-background, #fff);
+  position: relative;
 }
 .content { padding: 20px; }
 </style>
