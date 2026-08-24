@@ -398,7 +398,7 @@ onMounted(load)
 </script>
 
 <style scoped>
-.project-list-layout { display: flex; gap: 0; min-height: calc(100vh - 120px); }
+.project-list-layout { display: flex; gap: 0; height: 100%; }
 
 /* ===== 侧边栏（复刻 OP <nav class="main-menu">） ===== */
 .main-menu {
@@ -417,6 +417,7 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   height: calc(100dvh - var(--header-height, 55px));
+  overflow-y: auto;
   position: relative;
   padding: 0 var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px) var(--main-menu-x-spacing, 12px);
 }
@@ -427,7 +428,7 @@ onMounted(load)
   top: 0;
   z-index: 1;
   background: var(--main-menu-bg-color, #fff);
-  padding-top: 16px;
+  padding-top: 12px;
 }
 .main-menu--top-left {
   display: flex;
@@ -500,7 +501,14 @@ ul.menu_root {
 }
 .menu_root > li,
 .menu_root > li.main-menu-item {
+  margin: 0;
   margin-bottom: 2px;
+  padding: 0;
+  float: none;
+  list-style-type: none;
+  white-space: nowrap;
+  position: relative;
+  min-height: 23px;
 }
 
 .main-item-wrapper {
@@ -572,7 +580,7 @@ ul.menu_root {
   padding: 0 17px 0 17px;
 }
 
-.project-list-content { flex: 1; min-width: 0; padding: 0 0 0 20px; }
+.project-list-content { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 0 16px 10px 16px; background-color: var(--body-background, #fff); }
 
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; flex-wrap: wrap; gap: 8px; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }

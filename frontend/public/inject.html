@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><title>Clear & Inject</title></head><body>
+<div id='s'>Clearing localStorage...</div>
+<script>
+try {
+  localStorage.clear();
+  document.getElementById('s').textContent = 'Cleared! Now setting token...';
+  setTimeout(function() {
+    try {
+      localStorage.setItem('hk_bim_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjcwNDJjNjVkLTViZjEtNDBlZS1hNjA2LWI3ZGU0ZDlhNzE3MiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiLnrqHnkIblkZgiLCJzdWIiOiI3MDQyYzY1ZC01YmYxLTQwZWUtYTYwNi1iN2RlNGQ5YTcxNzIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDb21wYW55QWRtaW4iLCJleHAiOjE3ODc1MDk3NzYsImlzcyI6IkhrU3pCaW0iLCJhdWQiOiJIa1N6QmltLkNsaWVudCJ9.G22jen41Os7IiKiuvK3l312rKHv6vjixq39aQiIg1Fs');
+      localStorage.setItem('hk_bim_user', JSON.stringify({username:'admin',displayName:'Admin',role:'Admin'}));
+      document.getElementById('s').textContent = 'Token set! Length: ' + localStorage.getItem('hk_bim_token').length;
+      setTimeout(function(){ window.location.href = '/projects'; }, 1000);
+    } catch(e2) {
+      document.getElementById('s').textContent = 'Set error: ' + e2.message;
+    }
+  }, 500);
+} catch(e) {
+  document.getElementById('s').textContent = 'Clear error: ' + e.message;
+}
+</script></body></html>
